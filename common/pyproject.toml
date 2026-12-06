@@ -1,0 +1,12 @@
+[project]
+name = "idea-common"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pydantic==2.10.4", "httpx==0.28.1", "fastapi==0.115.6"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["idea_common"]
