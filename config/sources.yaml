@@ -1,0 +1,17 @@
+# Tools-layer policy: allow-list + per-domain rate limits (seconds between requests). Owner: tools agent.
+# User agent comes from env USER_AGENT (default below). No personal data.
+user_agent: "IdeaValidatorBot/1.0 (+research prototype; public data only)"
+cache_ttl_s: 3600
+max_pages_per_run: 60      # upstream HTTP requests per run_id
+timeout_s: 20
+backoff: {retries: 3, base_s: 1.0, max_s: 20}
+domains:
+  hn.algolia.com:      {rate_interval_s: 0.15, api: true}
+  api.github.com:      {rate_interval_s: 6.5, api: true}   # unauth search = 10/min; with GITHUB_TOKEN clamped to 2.1s
+  yc-oss.github.io:    {rate_interval_s: 1.0, api: true}
+  www.reddit.com:      {rate_interval_s: 2.0, api: true}   # token endpoint, needs REDDIT_CLIENT_ID/SECRET
+  oauth.reddit.com:    {rate_interval_s: 2.0, api: true}
+  api.producthunt.com: {rate_interval_s: 2.0, api: true}   # needs PRODUCTHUNT_TOKEN
+  news.ycombinator.com: {rate_interval_s: 2.0, api: false} # generic web fetch: robots.txt enforced
+  github.com:          {rate_interval_s: 2.0, api: false}
+  www.ycombinator.com: {rate_interval_s: 2.0, api: false}
