@@ -150,3 +150,21 @@ def test_endpoints():
         assert c.post("/fetch", json={"source": "hn", "query": "q"}).json()["ok"] is True
         assert c.get("/stats").json()["fetches"] == 1
         assert c.get("/health").status_code == 200
+
+
+@respx.mock
+def test_llm_proxy_calls_upstream_and_stub_without_key(monkeypatch):
+    from fastapi.testclient import TestClient
+    import src.main as m
+    c = TestClient(m.app)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("LLM_BACKEND", "proxy")  # shared configmap value must not confuse the tool layer
+    assert c.post("/llm", json={"system": "s", "user": "u"}).json() == {"backend": "stub"}
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    respx.post("https://api.groq.com/openai/v1/chat/completions").mock(return_value=httpx.Response(200, json={
+        "choices": [{"message": {"content": "hi"}}], "usage": {"prompt_tokens": 3, "completion_tokens": 2}}))
+    j = c.post("/llm", json={"system": "s", "user": "u", "agent": "scorer"}).json()
+    assert j["text"] == "hi" and j["backend"] == "groq" and j["tokens_in"] == 3
+    assert c.get("/llm/stats").json()["calls"] >= 1
+    assert c.post("/llm", json={"system": "s", "user": "u", "max_tokens": 999999}).status_code == 422

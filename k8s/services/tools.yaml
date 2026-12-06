@@ -22,6 +22,7 @@ spec:
         envFrom:
         - configMapRef: {name: app-env}
         - secretRef: {name: app-secrets}
+        - secretRef: {name: llm-secrets}   # only the tool layer holds model/GitHub keys
         env:
         - {name: SOURCES_CONFIG, value: /etc/idea/sources.yaml}
         livenessProbe:

@@ -14,12 +14,15 @@ kubectl apply -f k8s/namespace.yaml
 if [ -f .env ]; then
   set -a; . ./.env; set +a
   kubectl -n $NS create secret generic app-secrets \
-    --from-literal=ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}" \
-    --from-literal=GROQ_API_KEY="${GROQ_API_KEY:-}" \
     --from-literal=JWT_SECRET="${JWT_SECRET:-dev-secret}" \
     --from-literal=POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-idea}" \
-    --from-literal=GITHUB_TOKEN="${GITHUB_TOKEN:-}" \
     --from-literal=DATABASE_URL="postgresql://idea:${POSTGRES_PASSWORD:-idea}@postgres:5432/idea" \
+    --dry-run=client -o yaml | kubectl apply -f -
+  # model + GitHub keys live in their own Secret, mounted ONLY by the tools pod (the single egress point; ADR 0005)
+  kubectl -n $NS create secret generic llm-secrets \
+    --from-literal=ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}" \
+    --from-literal=GROQ_API_KEY="${GROQ_API_KEY:-}" \
+    --from-literal=GITHUB_TOKEN="${GITHUB_TOKEN:-}" \
     --dry-run=client -o yaml | kubectl apply -f -
 else
   kubectl -n $NS get secret app-secrets >/dev/null || { echo "no .env and no app-secrets: cp .env.example .env"; exit 1; }

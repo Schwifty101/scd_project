@@ -4,7 +4,7 @@ kind: ConfigMap
 metadata:
   name: app-env
 data:
-  LLM_BACKEND: ""              # "" = auto: groq if GROQ_API_KEY, else anthropic if ANTHROPIC_API_KEY, else stub
+  LLM_BACKEND: proxy           # agents call tools /llm (no key, no egress); tools uses groq/anthropic/stub by its own keys
   RUBRICS_VERSION: r1
   POSTGRES_USER: idea
   POSTGRES_DB: idea
