@@ -3,7 +3,7 @@ from idea_common.schemas import DIMENSIONS
 
 from ..db import db
 from ..repositories import ideas as repo
-from . import clients, results
+from . import cache, clients, results
 
 
 def _own(c, iid, uid):
@@ -43,7 +43,7 @@ def challenge(iid, uid, body):
         _own(c, iid, uid)
         lv = repo.latest_verdict(c, iid)
         ver = repo.max_version(c, iid)
-    run_id = body.run_id or (lv["run_id"] if lv else "")
+    run_id = cache.orch_run(body.run_id or (lv["run_id"] if lv else ""))
     out = clients.orch("POST", "/challenge", {"run_id": run_id, "idea_id": iid, "claim": body.claim,
                                               "evidence_ids": body.evidence_ids, "dimension": body.dimension})
     nv = out.get("new_verdict") if isinstance(out, dict) else None
@@ -60,8 +60,9 @@ def whatif(iid, uid, body):
         lv = repo.latest_verdict(c, iid)
         base = body.version or cur
         prev = repo.version_text(c, iid, base)
-    run_id = body.run_id or (lv["run_id"] if lv else "")
-    change = body.change if isinstance(body.change, dict) else {"hint": body.change}  # orchestrator wants an object
+    run_id = cache.orch_run(body.run_id or (lv["run_id"] if lv else ""))
+    change = dict(body.change) if isinstance(body.change, dict) else {"hint": body.change}  # orchestrator wants an object
+    change.setdefault("idea_text", prev)  # don't depend on the orchestrator still holding the run
     out = clients.orch("POST", "/whatif", {"idea_id": iid, "version": base, "run_id": run_id, "change": change, "new_version": cur + 1},
                       timeout=300)  # re-runs all scorers; minutes on a real model, not 60s
     new_v = out["version"] if isinstance(out.get("version"), int) and out["version"] > cur else cur + 1

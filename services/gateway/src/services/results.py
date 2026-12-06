@@ -24,7 +24,7 @@ def verdict_of(result: dict) -> dict | None:
     return {**v, "evidence": ev} if ev and "evidence" not in v else v
 
 
-def persist(run_id: str, idea_id: str | None, version: int, type_: str, result: dict):
+def persist(run_id: str, idea_id: str | None, version: int, type_: str, result: dict, store_cache: bool = True):
     with db() as c:
         run = runs_repo.get_run(c, run_id)
         if type_ == "discover":
@@ -56,5 +56,5 @@ def persist(run_id: str, idea_id: str | None, version: int, type_: str, result: 
         cost = result.get("cost_usd") or result.get("spend_usd") or 0
         runs_repo.upsert_trace(c, run_id, cost, result.get("latency_ms") or 0, "done")
     k = cache.key_of_run(run_id)
-    if k and type_ in ("validate", "discover"):
-        cache.put(k, result)
+    if store_cache and k and type_ in ("validate", "discover") and cache.cacheable(result, verdict_of(result)):
+        cache.put(k, result, run_id)

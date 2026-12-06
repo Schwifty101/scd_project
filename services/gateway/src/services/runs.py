@@ -30,7 +30,8 @@ def start(uid: str, type_: str, text: str, budget: float | None):
         run_id = "c-" + uuid.uuid4().hex[:12]
         with db() as c:
             runs_repo.upsert_run(c, run_id, uid, type_, iid)
-        results.persist(run_id, iid, 1, type_, hit)
+        cache.remember_orch(run_id, hit["orch_run"])
+        results.persist(run_id, iid, 1, type_, hit["result"], store_cache=False)
         return {"run_id": run_id, "idea_id": iid, "cached": True}, "HIT"
     CACHE_MISSES.inc()
     prof = {k2: v for k2, v in profile.items() if k2 != "user_id"} | {"user_id": uid}

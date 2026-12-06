@@ -159,7 +159,8 @@ def test_whatif_string_change_sent_as_object(client, user, mock):
     route = mock.post("http://orch/whatif").mock(return_value=httpx.Response(200, json={"run_id": "w2", "result": {"verdict": verdict("GO", 78)}}))
     assert client.post(f"/ideas/{iid}/whatif", json={"change": "narrower scope"}, headers=user).status_code == 200
     import json as _j
-    assert _j.loads(route.calls.last.request.content)["change"] == {"hint": "narrower scope"}
+    ch = _j.loads(route.calls.last.request.content)["change"]
+    assert ch["hint"] == "narrower scope" and ch["idea_text"]  # sent as an object, carrying the current idea text
 
 
 def test_verdict_of_unwraps_nested_discover_item():
@@ -171,3 +172,22 @@ def test_verdict_of_unwraps_nested_discover_item():
     assert verdict_of(inner)["verdict"] == "GO"  # flat Verdict
     assert verdict_of({"new_verdict": inner})["score"] == 71.0
     assert verdict_of({"title": "no verdict here"}) is None
+
+
+def test_cache_entry_shape_degraded_and_replay_mapping(monkeypatch):
+    import json
+
+    import fakeredis
+    from src.services import cache
+    r = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(cache, "get_redis", lambda: r)
+    r.set("verdict:old", json.dumps({"verdict": "INSUFFICIENT_EVIDENCE"}))  # legacy/poisoned shape -> miss
+    assert cache.get("verdict:old") is None
+    cache.put("verdict:new", {"verdict": {"verdict": "GO"}}, "run-123")
+    assert cache.get("verdict:new") == {"result": {"verdict": {"verdict": "GO"}}, "orch_run": "run-123"}
+    cache.remember_orch("c-abc", "run-123")
+    assert cache.orch_run("c-abc") == "run-123" and cache.orch_run("run-9") == "run-9"
+    ok = {"degraded": []}
+    assert cache.cacheable(ok, {"scores": [{"reason": "fine"}]})
+    assert not cache.cacheable({"degraded": ["validate"]}, {"scores": []})
+    assert not cache.cacheable(ok, {"scores": [{"reason": "scorer error: 502 upstream"}]})

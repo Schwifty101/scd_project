@@ -42,18 +42,42 @@ def key(kind: str, text: str, profile: dict) -> str:
 
 
 def get(k: str):
+    """-> {"result":..., "orch_run":...} or None. Entries in any older shape are treated as misses."""
     try:
         v = get_redis().get(k)
-        return json.loads(v) if v else None
+        d = json.loads(v) if v else None
+        return d if isinstance(d, dict) and "result" in d and "orch_run" in d else None
     except Exception as e:  # cache is best effort
         log.warning("redis get failed: %s", e)
 
 
-def put(k: str, result: dict):
+def put(k: str, result: dict, orch_run: str):
+    """Remember the orchestrator run that produced `result`: what-if/challenge on a replayed hit need that run's state."""
     try:
-        get_redis().set(k, json.dumps(result), ex=TTL)
+        get_redis().set(k, json.dumps({"result": result, "orch_run": orch_run}), ex=TTL)
     except Exception as e:
         log.warning("redis set failed: %s", e)
+
+
+def remember_orch(run_id: str, orch_run: str):
+    try:
+        get_redis().set(f"orch:{run_id}", orch_run, ex=TTL)
+    except Exception as e:
+        log.warning("redis set failed: %s", e)
+
+
+def orch_run(run_id: str) -> str:
+    """Replayed cache hits have gateway-made run ids ('c-...'); map back to the orchestrator run that made the result."""
+    try:
+        return get_redis().get(f"orch:{run_id}") or run_id
+    except Exception:
+        return run_id
+
+
+def cacheable(result: dict, verdict: dict | None) -> bool:
+    """Never cache a degraded run (a service was down/declined/failed): it would be replayed as if it were the truth."""
+    scores = (verdict or {}).get("scores") or []
+    return not result.get("degraded") and not any(str(s.get("reason", "")).startswith("scorer error") for s in scores)
 
 
 def remember_run(run_id: str, k: str):
