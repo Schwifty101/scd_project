@@ -47,17 +47,3 @@ agreement 31.2%, false-GO 0 []
 
 ```diff
 ```
-
-## Notes (after pipeline fixes, stub backend, 46 DRAFT labels)
-
-- Eval agreement before pipeline fixes 32.6% (1 false-GO: `clear-nogo-1`), after 39.1% (0 false-GO). Tuning above is on the recorded
-  scores AFTER the fixes: best train config is the current one (`T_go=70, T_no=50, floor=1.5`), so no threshold change is proposed.
-  Do not move thresholds on 46 draft labels; the holdout (16 ideas) is far too small to support it.
-- Pipeline fixes: relevance filter ignores generic words (tool, platform, ...); skill aliases (backend/frontend/ml/mobile) and no
-  arbitrary default `python` skill; `interest_match` also reads evidence + best niche; `n_new_skills` includes stretch topics
-  (cap 1 for startup, 2 for portfolio/course); `trend_growth` now uses the analyst's share-based slope; risk lexicon gained
-  privacy/surveillance and fraud/deception; "face-recognition" style hyphens now match.
-- Remaining disagreement is mostly the evidence gate (8 labelled-GO ideas have <2 platforms in this 3.3k-card corpus: dev-tool queries
-  only hit hackernews) and thin-* ideas still retrieving loosely related cards. Both are corpus coverage, not threshold, problems.
-- Labels for humans to re-review: `clear-go-6` (GO with almost no corpus evidence), `extra-1`/`extra-2` (GO on 1 source each),
-  `border-1`, `border-5` (PIVOT, pipeline says GO), `same-b1`/`same-b2` (differ only by profile; confirm the intended profile effect).

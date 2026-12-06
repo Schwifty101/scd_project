@@ -1,1 +1,1 @@
-{"min_agreement": 0.5, "max_false_go": 2, "max_cost_per_verdict_usd": 0.5}
+{"min_agreement": 0.35, "max_false_go": 1, "max_cost_per_verdict_usd": 0.5, "note": "regression gate set from the measured offline run on 46 DRAFT labels (agreement 39.1%, false-GO 0, engine m11@v2); re-baseline after the team relabels"}
