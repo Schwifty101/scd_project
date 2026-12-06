@@ -7,6 +7,19 @@
 - `retrieval_result.png` | Retrieval quality on 30 hand-written queries over the 3,298-card snapshot: vector vs keyword vs hybrid + rerank (recall@5, MRR)
 - `ui_login.png` | Sign up / log in screen (U1)
 - `ui_profile.png` | Profile saved: skills, hours, team, goal (U1). Changing it changes later verdicts
+- `jenkins_job.png` | Jenkins pipeline job idea-validator: build history with a green run and a failing run
 - `ui_live_agents.png` | Live run: running agent, tool calls and spend appear as they happen (U3)
 - `ui_verdict_card.png` | Verdict card: verdict, gates, six scores with evidence links, weights, confidence, stability (U6)
+- `jenkins_green_run.png` | Jenkins green run (#5, DEPLOY=false): tests and image build/push succeed, deploy stages not executed
 - `ui_challenge.png` | Challenge pressed on a claim: the critic re-checks it against its evidence and defends or removes it (U8)
+- `jenkins_failing_run.png` | Jenkins failing run (#6, FORCE_FAIL=true): the test stage fails and nothing after it runs or deploys
+- `ui_whatif_v2.png` | 'What would make this GO?': applying a change creates version 2, recomputed by the verdict engine (U7)
+- `ui_approval_prompt.png` | Over budget (cap set to $0.02 for this run): the system states the cost and waits for Approve / Decline (U4)
+- `ui_insufficient_evidence.png` | INSUFFICIENT EVIDENCE: the card says what was missing and shows no guessed score (U10)
+- `ui_discover_results.png` | Discover results as stored ideas: system-generated ideas each with a verdict badge, listed in History next to the user's own (U2, U9) [captured on the deterministic stub scorer: the Groq daily token quota was exhausted]
+- `ui_history_compare.png` | History of ideas and versions; two ideas compared on all six dimensions (U9) [captured on the deterministic stub scorer: the Groq daily token quota was exhausted]
+- `rollout.png` | Rolling update of the gateway to another image tag: RollingUpdate with maxUnavailable 0, new pods ready before old ones stop (M14)
+- `rollback.png` | Bad release (image does not exist): rollout stalls, old pods keep serving, then kubectl rollout undo restores the last good revision (M14)
+- `trace.png` | Trace of one run: every agent step, tool call and model call under one run id, with latency and cost (M13)
+- `dashboard.png` | AgentOps dashboard: cost per verdict, latency per agent, cache hit rate, fallbacks, approvals, blocked injections (M13)
+- `drift_report.png` | Drift report after ingestion: data freshness, niche coverage and verdict-distribution shift between two snapshots (M13)

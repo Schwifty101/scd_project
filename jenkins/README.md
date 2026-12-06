@@ -1,16 +1,13 @@
-# Jenkins (local)
+# Jenkins (local, M14)
 
-1. Make a kubeconfig reachable from a container (never commit it):
-   `k3d kubeconfig get idea | sed 's#https://0.0.0.0:#https://host.docker.internal:#' > jenkins/kubeconfig-for-jenkins.yaml`
-   (if TLS complains: add `--insecure-skip-tls-verify` via `kubectl config set-cluster ... --insecure-skip-tls-verify=true`.)
-   Add `jenkins/kubeconfig-for-jenkins.yaml` to your local `.git/info/exclude`.
-2. `docker compose -f jenkins/docker-compose.jenkins.yml up -d --build`
-3. Open http://localhost:8081, password: `docker compose -f jenkins/docker-compose.jenkins.yml exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword`; install suggested plugins.
-4. Manage Jenkins > Credentials > Global > Add > **Secret file**, ID `kubeconfig`, upload the kubeconfig file from step 1.
-5. New Item > Pipeline > "Pipeline script from SCM" > your repo URL, script path `Jenkinsfile`.
-6. The registry `localhost:5001` must be reachable from the Jenkins container's docker daemon (shared socket: yes, host daemon).
-   Cluster pulls images as `k3d-registry:5000` (see scripts/deploy.sh).
-
-Triggers: pollSCM every ~2 min; nightly cron (`H 2 * * *`) additionally runs the evaluation stage.
-For screenshots: green run = push a normal commit; failing run = commit a failing test on a throwaway branch (nothing is deployed because later stages are skipped).
-Run "Build Now" manually does not trigger the nightly stage (only TimerTrigger does).
+- Start: `scripts/jenkins_up.sh` (builds image, writes gitignored `jenkins/.env` with a random admin password and `jenkins/kubeconfig-for-jenkins.yaml`).
+- URL http://localhost:8081, user `admin`, password in `jenkins/.env` (`JENKINS_ADMIN_PASSWORD`). Not in the repo.
+- Job `idea-validator` is created by JCasC (`jenkins/casc.yaml`): Pipeline from SCM `file:///repo` (repo mounted read-only), branch `main`, `Jenkinsfile`, pollSCM every 2 min. A GitHub webhook cannot reach a laptop, hence polling.
+- Jenkins checks out the COMMITTED `main`: commit before running. Set `REPO_DIR=/other/clone` to mount another repo at /repo.
+- Kubeconfig: `k3d kubeconfig get idea` rewritten to `https://k3d-idea-serverlb:6443` (TLS verify skipped); the Jenkins container joins the `k3d-idea` docker network. Loaded as the file credential `kubeconfig`.
+- Registry: builds run on the host docker daemon via the mounted socket, push to `localhost:5001`; the cluster pulls `k3d-registry:5000`.
+- Runs: `scripts/jenkins_run.sh green|fail|deploy [logfile]`
+  - green = `DEPLOY=false` (test, build, push); fail = `FORCE_FAIL=true` (Test fails, later stages not run); deploy = full pipeline.
+- Test stage is a fast subset (ruff, verdict + common pytest). Gateway tests need embedded Postgres, which refuses to run as root, so they run in GitHub Actions only.
+- Nightly evaluation stage runs only on the `H 2 * * *` timer with DEPLOY=true.
+- Sample logs: `docs/jenkins/green_run.log`, `docs/jenkins/failing_run.log`.

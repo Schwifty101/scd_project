@@ -20,7 +20,13 @@ IDEA = ("A CLI tool that diffs two CSV files and reports added, removed and chan
 THIN = "Quantum-entangled sock sorting marketplace for left-handed Antarctic penguin accountants"
 
 
+KEEP = False  # --keep: never overwrite an existing screenshot (re-run only the missing screens)
+
+
 def snap(pg, name: str, caption: str, full: bool = True, locator: str | None = None) -> None:
+    if KEEP and (OUT / f"{name}.png").exists():
+        print("keep", name)
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     path = str(OUT / f"{name}.png")
     (pg.locator(locator).first.screenshot(path=path) if locator else pg.screenshot(path=path, full_page=full))
@@ -56,7 +62,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8080")
     ap.add_argument("--only", default="")
+    ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--skip-whatif", action="store_true")
     a = ap.parse_args()
+    global KEEP
+    KEEP = a.keep
     only = set(filter(None, a.only.split(",")))
     want = lambda k: not only or k in only  # noqa: E731
     email, pw = f"student{random.randint(1000, 9999)}@example.com", "Passw0rd!demo"
@@ -97,7 +107,7 @@ def main() -> None:
                 pg.locator("#result .challenge").first.click()
                 pg.wait_for_selector("#result .chal", timeout=120000)
                 snap(pg, "ui_challenge", "Challenge pressed on a claim: the critic re-checks it against its evidence and defends or removes it (U8)", locator="#result")
-            if pg.locator("#result .apply").count():
+            if pg.locator("#result .apply").count() and not a.skip_whatif:
                 pg.locator("#result .apply").first.click()
                 pg.wait_for_selector("#msg.ok:has-text('Applied')", timeout=900000)  # app opens the idea's versions view
                 pg.wait_for_timeout(1500)

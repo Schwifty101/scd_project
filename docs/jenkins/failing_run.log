@@ -1,0 +1,121 @@
+Started by user admin
+Checking out git file:///repo into /var/jenkins_home/jobs/idea-validator/workspace@script/d22083e5993c3f4cbd08a7871e4c62429cb8cc9a3bab182e846d1413d7f1dc79 to read Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/jobs/idea-validator/workspace@script/d22083e5993c3f4cbd08a7871e4c62429cb8cc9a3bab182e846d1413d7f1dc79/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///repo # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 # timeout=10
+Commit message: "ci copy2"
+ > git rev-list --no-walk 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 # timeout=10
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/jobs/idea-validator/workspace
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/jobs/idea-validator/workspace/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///repo # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 # timeout=10
+Commit message: "ci copy2"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+[2026-12-06T16:42:50.801Z] The recommended git tool is: NONE
+[2026-12-06T16:42:50.801Z] No credentials specified
+[2026-12-06T16:42:50.806Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/jobs/idea-validator/workspace/.git # timeout=10
+[2026-12-06T16:42:50.823Z] Fetching changes from the remote Git repository
+[2026-12-06T16:42:50.826Z]  > git config remote.origin.url file:///repo # timeout=10
+[2026-12-06T16:42:50.969Z] Fetching upstream changes from file:///repo
+[2026-12-06T16:42:50.970Z]  > git --version # timeout=10
+[2026-12-06T16:42:50.979Z]  > git --version # 'git version 2.47.3'
+[2026-12-06T16:42:50.979Z]  > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-06T16:42:51.013Z]  > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+[2026-12-06T16:42:51.020Z] Checking out Revision 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 (refs/remotes/origin/main)
+[2026-12-06T16:42:51.020Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-06T16:42:51.032Z]  > git checkout -f 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 # timeout=10
+[2026-12-06T16:42:51.049Z] Commit message: "ci copy2"
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-12-06T16:42:51.396Z] + git rev-parse --short=7 HEAD
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] error
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build and push)
+Stage "Build and push" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to test cluster)
+Stage "Deploy to test cluster" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke test)
+Stage "Smoke test" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Nightly evaluation)
+Stage "Nightly evaluation" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+[2026-12-06T16:42:52.257Z] Pipeline FAILED at tag 89bc8a1: nothing after the failing stage was deployed.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+ERROR: FORCE_FAIL=true: failing the test stage on purpose
+Finished: FAILURE
