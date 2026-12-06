@@ -112,8 +112,8 @@ def main() -> None:
             if f is None:
                 continue
             t = f.read_text()
-            t2 = re.sub(r"requests: \{cpu: \w+, memory: \w+\}", f"requests: {{cpu: {rc}m, memory: {rm}Mi}}", t)
-            t2 = re.sub(r"limits: \{cpu: \w+, memory: \w+\}", f"limits: {{cpu: {lc}m, memory: {lm}Mi}}", t2)
+            t2 = re.sub(r"requests: \{cpu: [^,}]+, memory: [^}]+\}", f"requests: {{cpu: {rc}m, memory: {rm}Mi}}", t)
+            t2 = re.sub(r"limits: \{cpu: [^,}]+, memory: [^}]+\}", f"limits: {{cpu: {lc}m, memory: {lm}Mi}}", t2)
             if t2 != t:
                 f.write_text(t2)
                 print("patched", f.name)

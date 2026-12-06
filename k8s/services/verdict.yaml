@@ -33,8 +33,8 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 5
         resources:
-          requests: {cpu: 130m, memory: 64Mi}
-          limits: {cpu: "500m", memory: 512Mi}
+          requests: {cpu: 120m, memory: 64Mi}
+          limits: {cpu: 1000m, memory: 128Mi}
         securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
         volumeMounts:
         - {name: verdict, mountPath: /etc/idea, readOnly: true}
