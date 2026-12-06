@@ -191,3 +191,22 @@ def test_cache_entry_shape_degraded_and_replay_mapping(monkeypatch):
     assert cache.cacheable(ok, {"scores": [{"reason": "fine"}]})
     assert not cache.cacheable({"degraded": ["validate"]}, {"scores": []})
     assert not cache.cacheable(ok, {"scores": [{"reason": "scorer error: 502 upstream"}]})
+
+
+def test_cache_version_changes_when_any_config_value_changes(monkeypatch):
+    import httpx
+    from src.services import cache
+
+    class R:
+        def __init__(self, d): self.d = d
+        def raise_for_status(self): pass
+        def json(self): return self.d
+
+    base = {"versions": {"engine": "m11@v2"}, "thresholds": {"T_go": 70}, "weights": {"portfolio": {"risk": 10}}}
+    tuned = {**base, "thresholds": {"T_go": 65}}  # same version label, different threshold
+    seen = []
+    for cfg in (base, base, tuned):
+        monkeypatch.setattr(cache, "_ver", (0.0, ""))  # defeat the 60s memo
+        monkeypatch.setattr(httpx, "get", lambda *a, _c=cfg, **k: R(_c))
+        seen.append(cache.versions())
+    assert seen[0] == seen[1] and seen[0] != seen[2] and seen[0].startswith("m11@v2:")

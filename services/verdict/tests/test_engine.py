@@ -35,7 +35,7 @@ def test_config_values_and_sums():
     for g, w in CFG["weights"].items():
         assert sum(w.values()) == 100 and list(w) == DIMENSIONS, g
     assert CFG["weights"]["startup"]["demand_pain"] == 25
-    assert CFG["versions"]["engine"] == "m11@v1" and CFG["versions"]["rubrics"] == "r1"
+    assert CFG["versions"]["engine"] == "m11@v2" and CFG["versions"]["rubrics"] == "r1"
 
 
 def test_config_env(tmp_path, monkeypatch):
@@ -75,7 +75,7 @@ def test_worked_example():
     assert v.sensitivity["runs"] == 14
     f = [x for x in v.sensitivity["flips"] if x["what"] == "feasibility weight -20%"][0]
     assert f["new_verdict"] == "PIVOT" and f["new_score"] == 69.87
-    assert v.versions == {"engine": "m11@v1", "rubrics": "r1", "profile_weights": "w1"}
+    assert v.versions == {"engine": "m11@v2", "rubrics": "r1", "profile_weights": "w1"}
     assert v.what_would_make_go == []
 
 

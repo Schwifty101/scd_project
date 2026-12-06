@@ -15,5 +15,5 @@ thresholds:
   objection_cap: 1.0
   objection_conf_penalty: 0.1
 versions:
-  engine: m11@v1
+  engine: m11@v2
   profile_weights: w1

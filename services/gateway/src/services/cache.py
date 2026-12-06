@@ -25,7 +25,8 @@ def versions() -> str:
         r = httpx.get(f"{url('VERDICT_URL')}/config", timeout=3)
         r.raise_for_status()
         d = r.json()
-        v = json.dumps(d.get("versions", d), sort_keys=True)
+        # hash the WHOLE config (weights, thresholds, versions): tuning a number must invalidate cached verdicts too
+        v = d.get("versions", {}).get("engine", "?") + ":" + hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:16]
     except (httpx.HTTPError, ValueError) as e:
         log.warning("verdict /config unavailable, cache version=unknown: %s", e)
         return "unknown"  # not memoised: retry next call
