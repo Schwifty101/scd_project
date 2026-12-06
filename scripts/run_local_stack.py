@@ -62,6 +62,12 @@ def main():
     dburl = pg.get_uri()
     print("postgres up:", dburl, flush=True)
 
+    envf = ROOT / ".env"  # gitignored; shell env wins over file
+    if envf.exists():
+        for line in envf.read_text().splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() and v.strip() and not line.lstrip().startswith("#"):
+                os.environ.setdefault(k.strip(), v.strip())
     env = {**os.environ, "DATABASE_URL": dburl, "PYTHONPATH": ".", "JWT_SECRET": os.getenv("JWT_SECRET", "local-dev-secret"),
            "TRACE_DIR": str(ROOT / "traces"), "VERDICT_CONFIG": str(ROOT / "config/verdict.yaml"),
            "RUBRICS_DIR": str(ROOT / "rubrics"), "PROMPTS_DIR": str(ROOT / "prompts"),
@@ -73,8 +79,9 @@ def main():
         env[f"{s}_URL"] = url(s.lower())
     if env["LLM_BACKEND"] == "stub":
         env.pop("ANTHROPIC_API_KEY", None)
-    elif not env.get("ANTHROPIC_API_KEY"):
-        sys.exit("LLM_BACKEND=%s needs ANTHROPIC_API_KEY" % env["LLM_BACKEND"])
+        env.pop("GROQ_API_KEY", None)
+    elif not env.get(env["LLM_BACKEND"].upper() + "_API_KEY"):
+        sys.exit("LLM_BACKEND=%s needs %s_API_KEY" % (env["LLM_BACKEND"], env["LLM_BACKEND"].upper()))
     if shutil.which("redis-server"):
         rp = BASE + 50
         procs.append(subprocess.Popen(["redis-server", "--port", str(rp), "--save", "", "--appendonly", "no"],

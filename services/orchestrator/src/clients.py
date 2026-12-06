@@ -18,7 +18,7 @@ from .machine import trace
 
 
 class Http:
-    def __init__(self, timeout: float = 60):
+    def __init__(self, timeout: float = 420):  # machine._attempt enforces the real per-step limit
         self.timeout = timeout
         self.client = httpx.AsyncClient()
 
@@ -45,7 +45,7 @@ class Http:
 
 
 class HttpClients:
-    def __init__(self, timeout: float = 60):
+    def __init__(self, timeout: float = 420):
         self.http = Http(timeout)
 
     def rail(self, run_id, text):

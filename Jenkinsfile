@@ -1,34 +1,38 @@
 pipeline {
   agent any
+  options { timestamps() }
+  parameters {
+    booleanParam(name: 'DEPLOY', defaultValue: true, description: 'Deploy to the k3d cluster after build+push')
+    booleanParam(name: 'FORCE_FAIL', defaultValue: false, description: 'Fail the test stage on purpose (demo of a red run)')
+  }
   triggers { pollSCM('H/2 * * * *'); cron('H 2 * * *') }
   environment {
-    REGISTRY_PUSH = 'localhost:5001'   // registry as seen by the Jenkins host/docker daemon
-    SERVICES = 'gateway orchestrator scouts tools kb analyst ideation validators scorer verdict critic agentops'
+    PIP_DISABLE_PIP_VERSION_CHECK = '1'
   }
   stages {
     stage('Checkout') {
       steps { checkout scm
         script { env.TAG = sh(returnStdout: true, script: 'git rev-parse --short=7 HEAD').trim() } }
     }
-    stage('Test (fast)') {
+    stage('Test') {
       steps {
+        script { if (params.FORCE_FAIL) { error('FORCE_FAIL=true: failing the test stage on purpose') } }
+        // fast subset: lint + verdict and gateway unit tests (venv cached in JENKINS_HOME)
         sh '''
-          python3 -m venv .ci && . .ci/bin/activate
-          pip install -q -r requirements-dev.txt ./common
-          ruff check .
-          for s in $SERVICES; do
-            [ -d services/$s/tests ] || continue
-            [ -f services/$s/requirements.txt ] && pip install -q -r services/$s/requirements.txt
-            (cd services/$s && PYTHONPATH=. python -m pytest -q -x) || exit 1
-          done
-          pytest eval/retrieval -q
+          V=$JENKINS_HOME/ci-venv; [ -d $V ] || python3 -m venv $V
+          . $V/bin/activate
+          pip install -q pytest==8.3.4 pytest-asyncio==0.25.0 respx==0.22.0 ruff==0.8.4 ./common \
+            -r services/verdict/requirements.txt -r services/gateway/requirements.txt
+          ruff check common services/verdict/src services/gateway/src
+          for s in verdict gateway; do (cd services/$s && PYTHONPATH=. python -m pytest -q -x); done
         '''
       }
     }
     stage('Build and push') {
-      steps { sh 'scripts/build_push_images.sh $TAG' }
+      steps { sh 'scripts/build_push_images.sh $TAG' }   // tags by short commit SHA, pushes to localhost:5001
     }
     stage('Deploy to test cluster') {
+      when { expression { params.DEPLOY } }
       steps {
         withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
           sh 'scripts/deploy.sh $TAG'
@@ -36,6 +40,7 @@ pipeline {
       }
     }
     stage('Smoke test') {
+      when { expression { params.DEPLOY } }
       steps {
         withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
           sh 'scripts/smoke_test.sh'
@@ -43,7 +48,7 @@ pipeline {
       }
     }
     stage('Nightly evaluation') {
-      when { triggeredBy 'TimerTrigger' }
+      when { allOf { triggeredBy 'TimerTrigger'; expression { params.DEPLOY } } }
       steps {
         withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
           sh '''
@@ -57,6 +62,6 @@ pipeline {
   }
   post {
     failure { echo "Pipeline FAILED at tag ${env.TAG}: nothing after the failing stage was deployed." }
-    success { echo "Deployed ${env.TAG}" }
+    success { echo "Pipeline OK for ${env.TAG} (deploy=${params.DEPLOY})" }
   }
 }

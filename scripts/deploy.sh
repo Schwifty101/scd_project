@@ -15,6 +15,7 @@ if [ -f .env ]; then
   set -a; . ./.env; set +a
   kubectl -n $NS create secret generic app-secrets \
     --from-literal=ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}" \
+    --from-literal=GROQ_API_KEY="${GROQ_API_KEY:-}" \
     --from-literal=JWT_SECRET="${JWT_SECRET:-dev-secret}" \
     --from-literal=POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-idea}" \
     --from-literal=GITHUB_TOKEN="${GITHUB_TOKEN:-}" \

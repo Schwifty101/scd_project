@@ -10,15 +10,17 @@ log = logging.getLogger("gateway")
 
 
 def verdict_of(result: dict) -> dict | None:
-    """Accept {verdict:{...}} / {new_verdict:{...}} (nested) or a flat Verdict. Carries evidence list along for the UI's links."""
-    v = result.get("new_verdict")
-    if not isinstance(v, dict):
-        v = result.get("verdict")
-    if isinstance(v, str):  # flat Verdict
-        v = result
-    if not isinstance(v, dict):
+    """Unwrap {verdict|new_verdict: {...}} at any depth (orchestrator discover items nest the whole validate card under
+    `verdict`) down to the Verdict itself, or accept a flat Verdict. Carries the evidence list along for the UI's links."""
+    v, ev = result, result.get("evidence")
+    while True:
+        nxt = v.get("new_verdict") if isinstance(v.get("new_verdict"), dict) else v.get("verdict")
+        if not isinstance(nxt, dict):
+            break
+        ev = ev or v.get("evidence")
+        v = nxt
+    if v is result and not isinstance(result.get("verdict"), str):
         return None
-    ev = result.get("evidence")
     return {**v, "evidence": ev} if ev and "evidence" not in v else v
 
 

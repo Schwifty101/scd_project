@@ -3,6 +3,7 @@ x-svc-env: &svc-env
   LLM_BACKEND: ${LLM_BACKEND:-stub}
   LLM_MODEL: ${LLM_MODEL:-}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
   JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
   DATABASE_URL: postgresql://idea:${POSTGRES_PASSWORD:-idea}@postgres:5432/idea
   REDIS_URL: redis://redis:6379/0

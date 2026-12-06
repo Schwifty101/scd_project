@@ -137,7 +137,7 @@ def test_timeout_counts_as_failure():
     class Slow(Fake):
         async def validate(self, *a, **k):
             await asyncio.sleep(5)
-    e, f = mk(Slow(), call_timeout_s=0.05, retries=1)
+    e, f = mk(Slow(), call_timeout_s=0.05, slow_call_timeout_s=0.05, retries=1)
     r = run_(e)
     asyncio.run(e.execute(r))
     assert r.status == "error" and "validate" in r.error
@@ -207,3 +207,28 @@ def test_challenge_removed_lowers_score_via_verdict():
     f.challenge_result = "defended"
     out2 = asyncio.run(e.challenge(r.id, "claim2", [], "risk"))
     assert out2["verdict"]["score"] == out["verdict"]["score"]
+
+
+def test_slow_step_timeout_is_not_retried():
+    """A timed-out expensive step must fail once, not be re-launched (retries would triple LLM load)."""
+    import asyncio
+    from src.machine import Config, Engine, StepFailed, Run
+    calls = []
+
+    async def slow():
+        calls.append(1)
+        await asyncio.sleep(1)
+
+    cfg = Config(slow_call_timeout_s=0.05, retries=2, backoff_s=0)
+    eng = Engine(None, cfg, None)
+
+    class R:  # minimal Run stand-in
+        id = "r"
+        def emit(self, *a, **k): pass
+
+    try:
+        asyncio.run(eng._attempt(R(), "ideas", slow))
+        raise AssertionError("should fail")
+    except StepFailed:
+        pass
+    assert len(calls) == 1

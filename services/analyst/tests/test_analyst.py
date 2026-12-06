@@ -36,7 +36,7 @@ def test_analyze_end_to_end(kb, monkeypatch):
     assert r.status_code == 200 and r.json()["cards"] == len(CARDS)
     assert kb["pages"] == [0, 25, 50]
     ns = kb["niches"]
-    assert 12 <= len(ns) <= 20 and sum(n["size"] for n in ns) == len(CARDS)
+    assert 4 <= len(ns) <= 12 and sum(n["size"] for n in ns) == len(CARDS)
     for n in ns:
         assert n["label"] in ("rising", "flat", "saturated") and n["top_terms"] and n["name"]
         assert sum(m["mentions"] for m in n["monthly"]) == n["size"]
@@ -49,7 +49,7 @@ def test_deterministic():
 
 def test_names_and_terms_reflect_content():
     ns = analysis.analyze(CARDS)
-    rental = [n for n in ns if "landlords" in n["top_terms"]]
+    rental = [n for n in ns if "habit" in n["top_terms"]]
     assert rental, [n["name"] for n in ns]
 
 
@@ -63,11 +63,25 @@ def test_monthly_series():
 
 def test_slope_and_label_rules():
     series = lambda ys: [{"month": f"m{i}", "launches": 0, "mentions": y} for i, y in enumerate(ys)]
-    up, down, flat = (analysis.trend_slope(series(s)) for s in ([1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [3] * 6))
-    assert up > analysis.FLAT_SLOPE and down < 0 and flat == 0
-    assert analysis.label(up, 3) == "rising" and analysis.label(up, 40) == "rising"
-    assert analysis.label(flat, 40) == "saturated" and analysis.label(down, 40) == "saturated"
-    assert analysis.label(flat, 3) == "flat"
+    total = series([100] * 14)
+    # share of corpus: growing / shrinking / constant (last month is dropped as partial)
+    up = analysis.trend_slope(series(list(range(10, 24))), total)
+    down = analysis.trend_slope(series(list(range(24, 10, -1))), total)
+    flat = analysis.trend_slope(series([20] * 14), total)
+    assert up > analysis.TREND_SLOPE and down < -analysis.TREND_SLOPE and flat == 0
+    # corpus growing 2x: a niche growing at the same pace is NOT rising
+    assert abs(analysis.trend_slope(series([10 * (1 + i / 13) for i in range(14)]), series([100 * (1 + i / 13) for i in range(14)]))) < 1e-3
+    med = 20
+    assert analysis.label(up, 5, med) == "rising" and analysis.label(up, 90, med) == "rising"
+    assert analysis.label(down, 30, med) == "saturated" and analysis.label(down, 5, med) == "flat"
+    assert analysis.label(flat, 10, med) == "flat" and analysis.label(flat, 50, med) == "saturated"
+
+
+def test_names_are_clean():
+    for n in analysis.analyze(CARDS):
+        assert ":" in n["name"] or n["name"] == "General"
+        assert not any(bad in n["name"].lower() for bad in ("http", "www", "<", ">", "&amp"))
+        assert all(len(t) > 3 and t.isascii() for t in n["top_terms"])
 
 
 def test_gaps_only_for_complaints_without_product(kb):

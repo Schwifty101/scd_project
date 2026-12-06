@@ -7,6 +7,7 @@ max_pages: 100
 approval_timeout_s: 120   # waiting for /approve; timeout == decline
 answer_timeout_s: 120     # waiting for /answer; timeout == continue without answer
 call_timeout_s: 60
+slow_call_timeout_s: 420   # ideas/validate/skeptic/challenge: LLM-backed, minutes on a real model
 retries: 2
 backoff_s: 0.5
 backoff_factor: 2.0

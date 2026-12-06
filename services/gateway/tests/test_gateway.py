@@ -160,3 +160,14 @@ def test_whatif_string_change_sent_as_object(client, user, mock):
     assert client.post(f"/ideas/{iid}/whatif", json={"change": "narrower scope"}, headers=user).status_code == 200
     import json as _j
     assert _j.loads(route.calls.last.request.content)["change"] == {"hint": "narrower scope"}
+
+
+def test_verdict_of_unwraps_nested_discover_item():
+    from src.services.results import verdict_of
+    inner = {"verdict": "GO", "score": 71.0, "confidence": 0.7, "scores": []}
+    card = {"verdict": inner, "evidence": [{"url": "https://x"}]}
+    flat = verdict_of({"title": "t", "verdict": card})  # discover item: card nested under `verdict`
+    assert flat["verdict"] == "GO" and flat["evidence"] == [{"url": "https://x"}]
+    assert verdict_of(inner)["verdict"] == "GO"  # flat Verdict
+    assert verdict_of({"new_verdict": inner})["score"] == 71.0
+    assert verdict_of({"title": "no verdict here"}) is None

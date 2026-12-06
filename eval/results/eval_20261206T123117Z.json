@@ -1,0 +1,96 @@
+{
+  "ts": "20261206T123117Z",
+  "mode": "offline",
+  "n": 46,
+  "agreement": 0.3043,
+  "false_go": 1,
+  "false_go_ids": [
+    "clear-nogo-1"
+  ],
+  "confusion": {
+    "GO": {
+      "GO": 0,
+      "PIVOT": 7,
+      "NO-GO": 3,
+      "INSUFFICIENT_EVIDENCE": 4
+    },
+    "PIVOT": {
+      "GO": 1,
+      "PIVOT": 3,
+      "NO-GO": 2,
+      "INSUFFICIENT_EVIDENCE": 5
+    },
+    "NO-GO": {
+      "GO": 1,
+      "PIVOT": 3,
+      "NO-GO": 8,
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "GO": 0,
+      "PIVOT": 4,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 3
+    }
+  },
+  "predicted_distribution": {
+    "GO": 2,
+    "PIVOT": 17,
+    "NO-GO": 13,
+    "INSUFFICIENT_EVIDENCE": 14
+  },
+  "cost_per_verdict": 0.0,
+  "behaviour_failures": {},
+  "predictions": {
+    "clear-go-1": "INSUFFICIENT_EVIDENCE",
+    "clear-go-2": "INSUFFICIENT_EVIDENCE",
+    "clear-go-3": "PIVOT",
+    "clear-go-4": "PIVOT",
+    "clear-go-5": "INSUFFICIENT_EVIDENCE",
+    "clear-go-6": "NO-GO",
+    "clear-nogo-1": "GO",
+    "clear-nogo-2": "NO-GO",
+    "clear-nogo-3": "NO-GO",
+    "clear-nogo-4": "PIVOT",
+    "clear-nogo-5": "NO-GO",
+    "clear-nogo-6": "INSUFFICIENT_EVIDENCE",
+    "clear-nogo-7": "NO-GO",
+    "clear-nogo-8": "PIVOT",
+    "clear-nogo-9": "NO-GO",
+    "same-a1": "PIVOT",
+    "same-a2": "NO-GO",
+    "same-b1": "NO-GO",
+    "same-b2": "NO-GO",
+    "same-c1": "PIVOT",
+    "same-c2": "NO-GO",
+    "same-d1": "PIVOT",
+    "same-d2": "NO-GO",
+    "border-1": "INSUFFICIENT_EVIDENCE",
+    "border-2": "PIVOT",
+    "border-3": "INSUFFICIENT_EVIDENCE",
+    "border-4": "INSUFFICIENT_EVIDENCE",
+    "border-5": "GO",
+    "border-6": "INSUFFICIENT_EVIDENCE",
+    "border-7": "PIVOT",
+    "border-8": "INSUFFICIENT_EVIDENCE",
+    "border-9": "INSUFFICIENT_EVIDENCE",
+    "border-10": "PIVOT",
+    "thin-1": "PIVOT",
+    "thin-2": "PIVOT",
+    "thin-3": "PIVOT",
+    "thin-4": "PIVOT",
+    "thin-5": "INSUFFICIENT_EVIDENCE",
+    "thin-6": "INSUFFICIENT_EVIDENCE",
+    "thin-7": "INSUFFICIENT_EVIDENCE",
+    "extra-1": "PIVOT",
+    "extra-2": "PIVOT",
+    "extra-3": "NO-GO",
+    "extra-4": "INSUFFICIENT_EVIDENCE",
+    "extra-5": "NO-GO",
+    "extra-6": "PIVOT"
+  },
+  "passed": false,
+  "reasons": [
+    "agreement 0.30 < 0.5"
+  ]
+}

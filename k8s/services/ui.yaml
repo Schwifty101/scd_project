@@ -20,8 +20,8 @@ spec:
         image: idea/ui:GITSHA
         ports: [{containerPort: 8080}]
         env:
-        - {name: API_URL, value: /api}
-        - {name: GATEWAY_URL, value: "http://gateway:8000"}
+        - {name: API_URL, value: "http://gateway:8000"}
+        - {name: API_URL_PUBLIC, value: /api}
         livenessProbe:
           httpGet: {path: /, port: 8080}
           periodSeconds: 15

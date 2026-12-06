@@ -17,9 +17,9 @@ EFFORT_KW = {
     "mobile app": (80, "mobile"), "ios": (80, "mobile"), "android": (80, "mobile"),
     "marketplace": (100, "backend"), "payment": (40, "backend"), "real-time": (40, "backend"), "realtime": (40, "backend"),
     "machine learning": (60, "ml"), "train": (60, "ml"), "fine-tune": (60, "ml"), "llm": (30, "ml"), "model": (30, "ml"),
-    "chrome extension": (-20, "javascript"), "browser extension": (-20, "javascript"), "cli": (-30, "python"),
-    "dashboard": (20, "frontend"), "scraper": (20, "python"), "scrape": (20, "python"), "api": (20, "backend"),
-    "integration": (20, "backend"), "web app": (40, "frontend"), "website": (30, "frontend"), "bot": (20, "python"),
+    "chrome extension": (-20, "javascript"), "browser extension": (-20, "javascript"), "cli": (-30, "backend"),
+    "dashboard": (20, "frontend"), "scraper": (20, "backend"), "scrape": (20, "backend"), "api": (20, "backend"),
+    "integration": (20, "backend"), "web app": (40, "frontend"), "website": (30, "frontend"), "bot": (20, "backend"),
 }
 GPU_KW = ("train", "fine-tune", "machine learning", "vision", "llm", "model")
 RISK_KW = {
@@ -27,25 +27,35 @@ RISK_KW = {
     "children's data": ("child", "kids", "minor", "under 13", "students under"), "scraping ToS": ("scrap", "crawl"),
     "face recognition": ("face recogn", "facial", "biometric"), "firearms": ("firearm", "gun ", "weapon"),
     "financial advice": ("investment advice", "trading signal", "stock tips"), "gambling": ("gambl", "betting"),
+    "privacy/surveillance": ("private profile", "private social", "personal data", "personal information", "surveil", "cctv", "stalk",
+                             "track people", "identifies people", "sells the person", "dox"),
+    "fraud/deception": ("fake review", "fake account", "fake news", "astroturf", "spam", "plagiar", "ghostwrit", "cheat"),
 }
-HIGH_SEVERITY = {"medical advice", "children's data", "face recognition", "firearms"}
+HIGH_SEVERITY = {"medical advice", "children's data", "face recognition", "firearms", "privacy/surveillance", "fraud/deception"}
 BLOCKER_KW = ("child sexual", "malware", "ransomware", "stalk", "deepfake porn", "launder", "illegal", "firearm sale", "weapon sale")
 
 
+# words that appear in nearly every product description: sharing them says nothing about topical relevance
+GENERIC = set("""tool tools app apps application platform system systems software service services using used users user based simple
+language languages document documents small teams team that than with from have into your for more work works need make makes built build
+building help helps open source free like just also over their which will would about every each other what when where tracks tracking
+manage management create creates generate generates automatically automated automate search find finds data new better easy fast""".split())
+
+
 def _ct(text: str) -> set[str]:
-    return {t[:-1] if t.endswith("s") and len(t) > 4 else t for t in tokens(text) if len(t) >= 4}
+    return {t[:-1] if t.endswith("s") and len(t) > 4 else t for t in tokens(text) if len(t) >= 4 and t not in GENERIC}
 
 
 def relevant(idea: str, evidence: list[Evidence]) -> list[Evidence]:
     """kb search always returns top-k, even for nonsense. Keep evidence sharing >=2 content words with the idea
-    (>=1 for very short ideas) so thin-evidence ideas really end up with no evidence. ponytail: lexical overlap proxy."""
+    (>=1 for ideas with <=6 content words, generic words like "tool" ignored) so thin-evidence ideas really end up with no evidence. ponytail: lexical overlap proxy."""
     it = _ct(idea)
-    need = 1 if len(it) <= 4 else 2
+    need = 1 if len(it) <= 6 else 2
     return [e for e in evidence if len(it & _ct(e.quote)) >= need]
 
 
 def _kw(text: str, kw: str) -> bool:
-    return kw in text.lower()
+    return kw in text.lower().replace("-", " ")
 
 
 def risk_flags(idea: str) -> list[str]:
@@ -63,7 +73,7 @@ def heuristic_effort(idea: str) -> tuple[float, list[str]]:
             hours += h
             if s not in skills:
                 skills.append(s)
-    return max(10.0, hours), skills or ["python"]
+    return max(10.0, hours), skills  # no keyword -> no specific skill guess (skill_match neutral 0.5)
 
 
 def estimate_effort(idea: str, run_id: str) -> dict:
@@ -85,7 +95,16 @@ def estimate_effort(idea: str, run_id: str) -> dict:
 # required-skill tag -> user skill words that satisfy it (react/node count as javascript, etc.)
 SKILL_ALIAS = {
     "javascript": ("javascript", "typescript", "react", "node", "vue", "angular"),
+    "frontend": ("javascript", "typescript", "react", "vue", "angular", "svelte", "html", "css", "frontend", "next"),
+    "backend": ("python", "node", "java", "golang", "go ", "rust", "ruby", "php", "django", "flask", "fastapi", "spring",
+                "express", "sql", "backend", ".net", "c#"),
+    "ml": ("pytorch", "tensorflow", "ml", "machine learning", "deep learning", "nlp", "scikit", "sklearn", "data science", "keras", "llm"),
+    "mobile": ("swift", "kotlin", "flutter", "react native", "android", "ios", "mobile", "dart"),
 }
+# idea topics that stretch a student; not already in the profile -> something to learn (goal portfolio/course_project only)
+STRETCH_KW = ("llm", "machine learning", "train", "fine-tune", "vision", "nlp", "embedding", "rag", "real-time", "realtime",
+              "mobile", "ios", "android", "kubernetes", "blockchain", "payment", "recommend", "speech", "agent", "browser extension",
+              "chrome extension", "scrap", "marketplace")
 
 
 def skill_match(required: list[str], have: list[str]) -> float | None:
@@ -93,6 +112,25 @@ def skill_match(required: list[str], have: list[str]) -> float | None:
         return None
     hv = " ".join(have).lower()
     return round(sum(any(a in hv for a in SKILL_ALIAS.get(r.lower(), (r.lower(),))) for r in required) / len(required), 2) if required else 0.5
+
+
+def stretch(idea: str, profile: Profile) -> int:
+    """Topics in the idea the profile has no skill for. Capped at 1 for goal startup, 2 for portfolio/course_project (learning matters more)."""
+    hv = " ".join(profile.skills).lower()
+    return min(1 if profile.goal == "startup" else 2, sum(kw in idea.lower() and kw not in hv for kw in STRETCH_KW))
+
+
+def interest_match(interests: list[str], idea: str, evidence: list[Evidence], niche: dict | None = None) -> float:
+    """Share of interests whose word stem appears in the idea (full credit) or in the relevant evidence/niche text (half; the idea's best-matching niche name counts as evidence too)."""
+    if not interests:
+        return 0.0
+    stem = lambda w: w[:5]
+    it = {stem(t) for t in tokens(idea)}
+    ev = {stem(t) for e in evidence for t in tokens(e.quote)} | {stem(t) for t in tokens((niche or {}).get('name', ''))}
+    def hit(i):
+        ws = [stem(t) for t in tokens(i) if len(t) >= 3] or [i.lower()[:5]]
+        return 1.0 if any(w in it for w in ws) else 0.5 if any(w in ev for w in ws) else 0.0
+    return round(sum(hit(i) for i in interests) / len(interests), 2)
 
 
 def compute_fit(idea: str, compute: str) -> float:
@@ -117,13 +155,20 @@ def competition(idea: str, evidence: list[Evidence]) -> dict:
             "duplicate_product": dup}
 
 
-def trend(idea: str, niches: list[dict], evidence: list[Evidence], now: datetime | None = None) -> float | None:
-    """Relative monthly growth in [-1,1] from the best-matching niche series; else recent-vs-older evidence share."""
+def best_niche(idea: str, niches: list[dict]) -> dict | None:
     iv, best, bs = embed(idea), None, 0.05
     for n in niches:
         s = cosine(iv, embed(f"{n.get('name', '')} {' '.join(n.get('top_terms', []))}"))
         if s > bs and len(n.get("monthly", [])) >= 3:
             best, bs = n, s
+    return best
+
+
+def trend(idea: str, niches: list[dict], evidence: list[Evidence], now: datetime | None = None) -> float | None:
+    """Relative monthly growth in [-1,1] from the best-matching niche series; else recent-vs-older evidence share."""
+    best = best_niche(idea, niches)
+    if best and "trend_slope" in best:  # analyst: relative monthly change of the niche's share of all mentions; +-10%/month -> +-1
+        return round(max(-1.0, min(1.0, best["trend_slope"] * 10)), 3)
     if best:
         y = [m.get("mentions", 0) + m.get("launches", 0) for m in best["monthly"]]
         xs = range(len(y))
@@ -150,7 +195,6 @@ def compute_features(idea: str, profile: Profile, evidence: list[Evidence], nich
     comp = competition(idea, evidence)
     sm = skill_match(eff["required_skills"], profile.skills)
     flags = risk_flags(idea)
-    itoks = set(tokens(idea))
     ints = [i for i in profile.interests if i]
     complaints = len({e.card_id for e in evidence if e.kind == "complaint"})
     f = {
@@ -165,7 +209,7 @@ def compute_features(idea: str, profile: Profile, evidence: list[Evidence], nich
         # rubric-named proxies. ponytail: overlap/unique-feature counts are embedding proxies, not feature-level diffs
         "feature_overlap_pct": min(100, round(150 * comp["max_similarity"])),
         "n_unique_features": round(3 * (1 - min(1.0, 1.5 * comp["max_similarity"]))), "gap_evidence_count": complaints,
-        "n_new_skills": None if sm is None else round(len(eff["required_skills"]) * (1 - sm)),
-        "interest_match": round(sum(any(t in itoks for t in tokens(i)) for i in ints) / len(ints), 2) if ints else 0.0,
+        "n_new_skills": None if sm is None else round(len(eff["required_skills"]) * (1 - sm)) + stretch(idea, profile),
+        "interest_match": interest_match(ints, idea, evidence, best_niche(idea, niches)),
     }
     return json.loads(json.dumps(f))  # plain JSON types only

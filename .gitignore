@@ -15,3 +15,4 @@ k8s/secret.yaml
 .deploy-overlay/
 logs/
 traces/
+jenkins/kubeconfig-for-jenkins.yaml

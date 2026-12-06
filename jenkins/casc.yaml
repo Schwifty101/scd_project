@@ -1,0 +1,38 @@
+jenkins:
+  systemMessage: "idea-validator CI (local)"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy: loggedInUsersCanDoAnything
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - fileSystem:
+              scope: GLOBAL
+              id: kubeconfig
+              fileName: kubeconfig
+              data: "${base64:${readFile:/kubeconfig/config}}"
+unclassified:
+  location:
+    url: http://localhost:8081/
+jobs:
+  - script: |
+      pipelineJob('idea-validator') {
+        parameters {
+          booleanParam('DEPLOY', true, 'Deploy to k3d cluster after build+push')
+          booleanParam('FORCE_FAIL', false, 'Fail the test stage on purpose (demo)')
+        }
+        triggers { scm('H/2 * * * *') }   // webhook cannot reach a laptop: poll instead
+        definition {
+          cpsScm {
+            scm { git { remote { url('file:///repo') }; branches('*/main') } }
+            scriptPath('Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      }

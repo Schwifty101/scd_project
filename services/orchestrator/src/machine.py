@@ -34,6 +34,8 @@ class Config:
     approval_timeout_s: float = 120
     answer_timeout_s: float = 120
     call_timeout_s: float = 60
+    slow_call_timeout_s: float = 420  # LLM-backed steps (a real model takes minutes, not seconds)
+    slow_steps: list = field(default_factory=lambda: ["ideas", "validate", "skeptic", "challenge"])
     retries: int = 2
     backoff_s: float = 0.5
     backoff_factor: float = 2.0
@@ -326,16 +328,19 @@ class Engine:
     async def _attempt(self, run: Run, name: str, fn):
         """Per-call timeout + bounded retries with backoff. Raises StepFailed."""
         cfg, last = self.cfg, None
+        limit = cfg.slow_call_timeout_s if name in cfg.slow_steps else cfg.call_timeout_s
         for i in range(cfg.retries + 1):
             try:
-                return await asyncio.wait_for(fn(), cfg.call_timeout_s)
+                return await asyncio.wait_for(fn(), limit)
             except Exception as e:  # noqa: BLE001  (incl. TimeoutError)
                 last = e
                 trace(run.id, "orchestrator", kind="decision", input={"step": name, "attempt": i + 1}, error=repr(e))
+                if isinstance(e, asyncio.TimeoutError) and name in cfg.slow_steps:
+                    break  # retrying re-launches the whole expensive step; fail instead of tripling the load
                 if i < cfg.retries:
                     run.emit("tool", name, {"retry": i + 1, "error": repr(e)})
                     await asyncio.sleep(cfg.backoff_s * cfg.backoff_factor ** i)
-        raise StepFailed(f"{name} failed after {cfg.retries + 1} attempts: {last!r}")
+        raise StepFailed(f"{name} failed after {i + 1} attempt(s): {last!r}")
 
     async def approval(self, run: Run, action: str, cost: float) -> bool:
         run.emit("approval_required", "orchestrator", {"action": action, "cost_usd": cost, "spent_usd": round(run.spend, 6),
@@ -557,7 +562,7 @@ class Engine:
                            user_id=base.user_id if base else "", budget_usd=base.cap_usd if base else None, version=version + 1)
         toks = (len(REWRITE_SYS) + len(user) + len(new_text)) // 4
         run.tokens += toks
-        run.spend += toks * llm.PRICE["out"]
+        run.spend += toks * llm.price()["out"]
         run.emit("llm", "whatif", {"rewrite": new_text, "tokens": toks})
         return await self.execute(run)
 

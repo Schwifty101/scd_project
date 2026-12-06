@@ -4,7 +4,7 @@ kind: ConfigMap
 metadata:
   name: app-env
 data:
-  LLM_BACKEND: stub            # set to "anthropic" for real LLM calls (needs ANTHROPIC_API_KEY secret)
+  LLM_BACKEND: ""              # "" = auto: groq if GROQ_API_KEY, else anthropic if ANTHROPIC_API_KEY, else stub
   RUBRICS_VERSION: r1
   POSTGRES_USER: idea
   POSTGRES_DB: idea
