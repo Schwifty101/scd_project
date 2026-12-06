@@ -30,7 +30,7 @@ spec:
           initialDelaySeconds: 20
           periodSeconds: 15
         resources:
-          requests: {cpu: 100m, memory: 256Mi}
+          requests: {cpu: 240m, memory: 112Mi}
           limits: {cpu: "1", memory: 1Gi}
         volumeMounts:
         - {name: data, mountPath: /var/lib/postgresql/data}
@@ -69,8 +69,8 @@ spec:
           exec: {command: [redis-cli, ping]}
           periodSeconds: 5
         resources:
-          requests: {cpu: 50m, memory: 64Mi}
-          limits: {cpu: 500m, memory: 256Mi}
+          requests: {cpu: 240m, memory: 112Mi}
+          limits: {cpu: 1900m, memory: 192Mi}
 ---
 apiVersion: v1
 kind: Service
