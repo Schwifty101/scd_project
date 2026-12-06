@@ -21,7 +21,10 @@ def migrate() -> list[str]:
         c.execute("SELECT pg_advisory_xact_lock(7106)")  # serialise concurrent replicas
         c.execute("CREATE TABLE IF NOT EXISTS kb_migrations (name TEXT PRIMARY KEY)")
         done = {r["name"] for r in c.execute("SELECT name FROM kb_migrations")}
-        for f in sorted(MIGRATIONS.glob("*.sql")):
+        files = sorted(MIGRATIONS.glob("*.sql"))
+        if not files:  # e.g. image built without the sql files: fail loudly, never "succeed" with an empty schema
+            raise RuntimeError(f"no migrations found in {MIGRATIONS}")
+        for f in files:
             if f.name not in done:
                 c.execute(f.read_text())
                 c.execute("INSERT INTO kb_migrations VALUES (%s)", (f.name,))
