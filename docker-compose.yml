@@ -54,7 +54,7 @@ services:
   ui:
     build: {context: ., dockerfile: services/ui/Dockerfile}
     image: idea/ui:dev
-    environment: {API_URL: /api, GATEWAY_URL: "http://gateway:8000"}
+    environment: {API_URL: "http://gateway:8000", API_URL_PUBLIC: /api}
     ports: ["8080:8080"]
     depends_on: [gateway]
   gateway:

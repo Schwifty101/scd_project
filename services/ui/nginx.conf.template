@@ -1,6 +1,6 @@
 # rendered by docker-entrypoint.sh (envsubst, only API_URL is substituted)
 server {
-  listen 80;
+  listen 8080;
   root /usr/share/nginx/html;
   index index.html;
 
