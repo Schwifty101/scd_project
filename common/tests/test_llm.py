@@ -56,7 +56,7 @@ def test_agent_model_affinity(monkeypatch):
     monkeypatch.setenv("LLM_BACKEND", "groq")
     monkeypatch.delenv("LLM_MODEL", raising=False)
     assert llm.model_name("scorer") == llm.model_name("scorer")
-    assert {llm.model_name(a) for a in ("a", "b", "c", "d", "e", "f")} == set(llm.groq_models())
+    assert {llm.model_name(a) for a in map(str, range(30))} == set(llm.groq_models())
     monkeypatch.setenv("LLM_MODEL", "x/y")
     assert llm.model_name("scorer") == "x/y"
 

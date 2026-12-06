@@ -6,7 +6,7 @@ LLM_BACKEND: groq | anthropic | stub | proxy.
     pod with egress) makes the upstream call. If the tool layer has no key it answers {"backend": "stub"} and the
     caller falls back to its own deterministic `stub`.
 LLM_MODEL pins one model for everything; GROQ_MODELS (comma list) are spread per agent (each Groq model has its own
-tokens-per-minute bucket).
+tokens-per-minute AND tokens-per-day bucket: free tier = 8k TPM, 200k TPD each).
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def price() -> dict:
 
 def groq_models() -> list[str]:
     m = os.getenv("LLM_MODEL")
-    return [m] if m else [x.strip() for x in os.getenv("GROQ_MODELS", "openai/gpt-oss-20b,openai/gpt-oss-120b").split(",")]
+    return [m] if m else [x.strip() for x in os.getenv("GROQ_MODELS", "openai/gpt-oss-20b,qwen/qwen3.8-27b,openai/gpt-oss-120b").split(",")]
 
 
 def model_name(agent: str = "") -> str:
@@ -76,7 +76,8 @@ def _groq(system: str, user: str, max_tokens: int, agent: str = "") -> tuple[str
             if (attempt + 1) % len(ms) == 0:
                 time.sleep(min(float(r.headers.get("retry-after", 2 ** (attempt // len(ms) + 1))), 15))
             continue
-        r.raise_for_status()
+        if r.status_code >= 400:  # keep Groq's own message (e.g. 413 request too large), it is the actionable part
+            raise RuntimeError(f"groq {r.status_code} ({model}): {r.text[:240]}")
         j = r.json()
         return j["choices"][0]["message"]["content"], j["usage"]["prompt_tokens"], j["usage"]["completion_tokens"], model
     raise RuntimeError("groq rate limited")

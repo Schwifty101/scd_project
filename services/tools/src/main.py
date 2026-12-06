@@ -50,6 +50,7 @@ def llm_proxy(req: LlmRequest):
     except Exception as e:  # noqa: BLE001
         with _llm_lock:
             _llm_stats["errors"] += 1
+        print(f"llm upstream failed agent={req.agent!r} chars={len(req.system) + len(req.user)}: {str(e)[:300]}", flush=True)
         raise HTTPException(502, f"llm upstream failed: {str(e)[:200]}")
     with _llm_lock:
         _llm_stats["calls"] += 1
