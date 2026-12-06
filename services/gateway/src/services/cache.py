@@ -77,7 +77,7 @@ def orch_run(run_id: str) -> str:
 def cacheable(result: dict, verdict: dict | None) -> bool:
     """Never cache a degraded run (a service was down/declined/failed): it would be replayed as if it were the truth."""
     scores = (verdict or {}).get("scores") or []
-    return not result.get("degraded") and not any(str(s.get("reason", "")).startswith("scorer error") for s in scores)
+    return not result.get("degraded") and not any(str(s.get("reason", "")).startswith(("scorer error", "scorer failed")) for s in scores)
 
 
 def remember_run(run_id: str, k: str):

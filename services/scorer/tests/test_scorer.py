@@ -83,3 +83,28 @@ def test_prompt_format():
 def test_health_metrics():
     assert c.get("/health").status_code == 200 and c.get("/ready").status_code == 200
     assert b"scorer_requests_total" in c.get("/metrics").content
+
+
+def test_lenient_confidence_and_hosted_retry(monkeypatch):
+    import json
+
+    from src import main as m
+    from src.main import ModelOut
+    assert ModelOut(score="3.5", confidence="moderate").confidence == 0.6
+    assert ModelOut(score=3, confidence="80%").confidence == 0.8
+    assert ModelOut(score=3, confidence=85).confidence == 0.85
+    for bad in ("banana",):
+        try:
+            ModelOut(score=3, confidence=bad)
+            raise AssertionError("should reject")
+        except Exception as e:  # noqa: BLE001
+            assert "confidence" in str(e)
+    replies = iter(["not json at all", json.dumps({"score": 4, "confidence": "high", "evidence_ids": ["e1"], "reason": "ok"})])
+    seen = []
+    monkeypatch.setattr(m.llm, "complete", lambda s, u, **k: seen.append(u) or next(replies))
+    from idea_common.schemas import Evidence, ScoreRequest
+    req = ScoreRequest(rubric="r", dimension="demand_pain", idea="x",
+                       evidence=[Evidence(evidence_id="e1", card_id="c", quote="q", source="hackernews", url="u")])
+    out = m._hosted(req)
+    assert out.score == 4 and out.confidence == 0.85
+    assert len(seen) == 2 and "PREVIOUS REPLY WAS INVALID" in seen[1] and "PREVIOUS REPLY" not in seen[0]

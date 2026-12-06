@@ -28,6 +28,11 @@ def snap(pg, name: str, caption: str, full: bool = True, locator: str | None = N
     print("shot", name)
 
 
+def fresh(pg) -> None:
+    """Clear the previous run's output so a stale card can't satisfy the next wait."""
+    pg.evaluate("['result','events','prompts'].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ''; })")
+
+
 def drive_prompts(pg, until: str, timeout_s: int = 420, on_prompt=None) -> str:
     """Wait until selector `until` appears; auto-answer approval/question prompts. Returns 'done' or the prompt kind."""
     end = time.time() + timeout_s
@@ -80,6 +85,7 @@ def main() -> None:
         if want("validate"):
             pg.click("[data-go=validate]")
             pg.fill("#idea", IDEA)
+            fresh(pg)
             pg.click("#goValidate")
             pg.wait_for_selector("#events li", timeout=60000)
             pg.wait_for_timeout(4000)
@@ -99,19 +105,29 @@ def main() -> None:
         if want("thin"):
             pg.click("[data-go=validate]")
             pg.fill("#idea", THIN)
+            fresh(pg)
+            # the UI has no budget field: send the same call with a $0.02 cap so the real approval flow is triggered
+            import json as _json
+            def cap(route):
+                body = _json.loads(route.request.post_data or "{}")
+                body["budget_usd"] = 0.02
+                route.continue_(post_data=_json.dumps(body))
+            pg.route("**/api/validate", cap)
             pg.click("#goValidate")
             seen = {"approval": False}
 
             def on_prompt(kind):
                 if not seen["approval"]:
                     seen["approval"] = True
-                    snap(pg, "ui_approval_prompt", "Expensive deep search: the system states the cost and waits for Approve / Decline (U4)", full=False)
+                    snap(pg, "ui_approval_prompt", "Over budget (cap set to $0.02 for this run): the system states the cost and waits for Approve / Decline (U4)", full=False)
             drive_prompts(pg, "#result .verdict", on_prompt=on_prompt)
             snap(pg, "ui_insufficient_evidence", "INSUFFICIENT EVIDENCE: the card says what was missing and shows no guessed score (U10)", locator="#result")
 
         if want("discover"):
             pg.click("[data-go=discover]")
             pg.fill("#niche", "developer tools")
+            pg.unroute("**/api/validate")
+            fresh(pg)
             pg.click("#goDiscover")
             drive_prompts(pg, "#result .ranked", timeout_s=900)
             snap(pg, "ui_discover_results", "Discover: ranked list of ideas, each with a verdict and a short reason (U2)", locator="#result")

@@ -8,7 +8,7 @@ import time
 
 from fastapi import Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from idea_common import llm
 from idea_common.schemas import DimensionScore, ScoreRequest
@@ -26,11 +26,29 @@ LAT = Histogram("scorer_latency_seconds", "score latency", ["backend"])
 _fallbacks: dict[str, int] = {}
 
 
+_CONF_WORDS = {"very low": 0.15, "low": 0.3, "moderate": 0.6, "medium": 0.6, "high": 0.85, "very high": 0.95}
+
+
 class ModelOut(BaseModel):
     score: float = Field(ge=0, le=5)
     confidence: float = Field(ge=0, le=1)
     evidence_ids: list[str] = []
     reason: str = ""
+
+    # Real models sometimes answer "moderate" / "80%" / "0.8" (string). Coerce harmless formatting; ranges stay strict.
+    @field_validator("score", "confidence", mode="before")
+    @classmethod
+    def _num(cls, v, info):
+        if isinstance(v, str):
+            s = v.strip().lower().rstrip("%").strip()
+            if info.field_name == "confidence" and s in _CONF_WORDS:
+                return _CONF_WORDS[s]
+            v = float(s)  # ValueError -> pydantic ValidationError
+            if info.field_name == "confidence" and 1 < v <= 100:
+                v /= 100
+        elif info.field_name == "confidence" and isinstance(v, (int, float)) and 1 < v <= 100:
+            v = v / 100  # 80 meaning 80%
+        return v
 
 
 def rubric_ref(req: ScoreRequest) -> tuple[str, str, str]:
@@ -68,8 +86,16 @@ def _hosted(req: ScoreRequest) -> ModelOut:
     ev = [e.model_dump() for e in req.evidence]
     stub = heuristic(req.dimension, ev, req.features, req.profile.model_dump() if req.profile else None)
     msgs = build_messages(req, with_rubric=True)
-    text = llm.complete(msgs[0]["content"], msgs[1]["content"], agent="scorer", stub=stub)
-    return parse(text)
+    nudge = ("\nYOUR PREVIOUS REPLY WAS INVALID. Reply with ONLY a JSON object: score (number 0-5), confidence "
+             "(number 0-1, not words), evidence_ids (list of ids copied from EVIDENCE), reason (string).")
+    for attempt in (1, 2):  # invalid output -> retry once with an explicit correction, then give up (abstain upstream)
+        text = llm.complete(msgs[0]["content"], msgs[1]["content"] + (nudge if attempt == 2 else ""), agent="scorer", stub=stub)
+        try:
+            return parse(text)
+        except (ValueError, ValidationError) as e:
+            _fallback(f"hosted_invalid_output_attempt{attempt}:{type(e).__name__}")
+            if attempt == 2:
+                raise
 
 
 def _finalize(req: ScoreRequest, out: ModelOut, model: str) -> DimensionScore:
