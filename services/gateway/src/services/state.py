@@ -13,10 +13,34 @@ RAIL_BLOCKED = Counter("input_rail_blocked", "inputs rejected by critic rail")
 _r = None
 
 
+class MemRedis:
+    """REDIS_URL unset -> in-process stand-in for the 5 calls the gateway makes. ponytail: no TTL expiry, single process."""
+    def __init__(self):
+        self.d = {}
+
+    def ping(self):
+        return True
+
+    def get(self, k):
+        return self.d.get(k)
+
+    def set(self, k, v, ex=None):
+        self.d[k] = v
+        return True
+
+    def incr(self, k):
+        self.d[k] = int(self.d.get(k, 0)) + 1
+        return self.d[k]
+
+    def expire(self, k, s):
+        return True
+
+
 def get_redis():
     global _r
     if _r is None:
-        _r = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://redis:6379/0"), decode_responses=True)
+        u = os.getenv("REDIS_URL")
+        _r = redis.Redis.from_url(u, decode_responses=True) if u else MemRedis()
     return _r
 
 

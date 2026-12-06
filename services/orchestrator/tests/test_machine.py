@@ -203,6 +203,7 @@ def test_challenge_removed_lowers_score_via_verdict():
     before = r.result["verdict"]["score"]
     out = asyncio.run(e.challenge(r.id, "claim", ["c1#c0"], "demand_pain"))
     assert out["critic"]["verdict"] == "removed" and out["verdict"]["score"] < before
+    assert out["new_verdict"] == out["verdict"]  # gateway persists `new_verdict`
     f.challenge_result = "defended"
     out2 = asyncio.run(e.challenge(r.id, "claim2", [], "risk"))
     assert out2["verdict"]["score"] == out["verdict"]["score"]

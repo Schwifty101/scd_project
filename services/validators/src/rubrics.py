@@ -1,6 +1,7 @@
 """Load rubrics/<dimension>.yaml (dimension, version, scale, anchors{0..5}, features[], output_schema, examples[])."""
 from __future__ import annotations
 
+from idea_common.svc import repo_root
 import os
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import yaml
 
 
 def rubrics_dir() -> Path:
-    return Path(os.getenv("RUBRICS_DIR", str(Path(__file__).resolve().parents[3] / "rubrics")))
+    return Path(os.getenv("RUBRICS_DIR", str(repo_root(__file__) / "rubrics")))
 
 
 def load(dimension: str) -> tuple[dict, bool]:

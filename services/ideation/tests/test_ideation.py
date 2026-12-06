@@ -138,3 +138,16 @@ def test_skeptic_endpoint(w):
                                                 "quote": "automate invoice reminders for freelancers", "source": "ph", "url": "u"}]})
     o = r.json()["objections"]
     assert o and o[0]["evidence_ids"] == ["p1#c0"]
+
+
+def test_free_text_niche_falls_back_to_gap_overlap(w):
+    """Regression: niche="invoice reminders" matched no analyst cluster name -> zero ideas."""
+    w.gaps = GAPS
+    import respx as _r  # re-route /gaps: named lookup empty, unfiltered returns everything
+    with _r.mock(assert_all_called=False) as m2:
+        m2.get("http://analyst:8000/gaps").mock(side_effect=lambda r: httpx.Response(
+            200, json=[] if r.url.params.get("niche") else GAPS))
+        m2.post("http://kb:8000/search").mock(side_effect=w.search)
+        m2.post("http://critic:8000/check").mock(side_effect=w.check)
+        out = ideas(niche="late invoice reminders")
+    assert out["ideas"] and "invoice" in out["ideas"][0]["gap"]

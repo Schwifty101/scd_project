@@ -30,7 +30,7 @@ def run_one(client, orch: str, idea: dict, timeout: float = 300) -> dict:
     while time.time() < end:
         r = client.get(f"{orch}/runs/{rid}").json()
         st = str(r.get("status", "")).lower()
-        if st in ("done", "complete", "completed", "error", "failed"):
+        if st in ("done", "complete", "completed", "error", "failed", "partial"):
             return {"run_id": rid, **r}
         if "question" in st or "answer" in st:
             client.post(f"{orch}/runs/{rid}/answer", json={"answer": "use defaults"})

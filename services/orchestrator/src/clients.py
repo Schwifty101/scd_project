@@ -66,6 +66,8 @@ class HttpClients:
                                                          "rounds": rounds}, run_id, "ideation")
 
     def skeptic(self, run_id, idea, evidence):
+        if isinstance(idea, str):  # ideation /skeptic wants {title, pitch}
+            idea = {"title": idea[:80], "pitch": idea}
         return self.http.post("IDEATION_URL", "/skeptic", {"run_id": run_id, "idea": idea, "evidence": evidence}, run_id, "ideation")
 
     def check(self, run_id, claims):

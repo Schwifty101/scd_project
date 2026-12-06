@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from idea_common.svc import repo_root
 import os
 import re
 from datetime import datetime, timezone
@@ -10,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(os.getenv("REPO_ROOT", Path(__file__).resolve().parents[3]))
+ROOT = Path(os.getenv("REPO_ROOT", repo_root(__file__)))
 VER = re.compile(r"@(v\d+)")
 
 

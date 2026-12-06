@@ -61,7 +61,8 @@ def whatif(iid, uid, body):
         base = body.version or cur
         prev = repo.version_text(c, iid, base)
     run_id = body.run_id or (lv["run_id"] if lv else "")
-    out = clients.orch("POST", "/whatif", {"idea_id": iid, "version": base, "run_id": run_id, "change": body.change, "new_version": cur + 1})
+    change = body.change if isinstance(body.change, dict) else {"hint": body.change}  # orchestrator wants an object
+    out = clients.orch("POST", "/whatif", {"idea_id": iid, "version": base, "run_id": run_id, "change": change, "new_version": cur + 1})
     new_v = out["version"] if isinstance(out.get("version"), int) and out["version"] > cur else cur + 1
     res = out["result"] if isinstance(out.get("result"), dict) else dict(out)
     res.setdefault("idea_text", f"{prev}\n[what-if] {body.change}")

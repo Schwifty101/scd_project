@@ -141,3 +141,22 @@ def test_whatif_creates_v2(client, user, mock):
 
 def test_health_ready(client):
     assert client.get("/health").status_code == 200 and client.get("/ready").status_code == 200
+
+
+def test_no_redis_url_falls_back_to_memory(monkeypatch):
+    from src.services import state
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.setattr(state, "_r", None)
+    r = state.get_redis()
+    assert r.ping() and r.incr("k") == 1 and r.incr("k") == 2
+    r.set("a", "1", ex=5)
+    assert r.get("a") == "1"
+
+
+def test_whatif_string_change_sent_as_object(client, user, mock):
+    iid = client.post("/validate", json={"idea": "whatif str idea"}, headers=user).json()["idea_id"]
+    client.post("/internal/results", json={"run_id": "run1", "idea_id": iid, "version": 1, "type": "validate", "result": {"verdict": verdict("PIVOT", 60)}})
+    route = mock.post("http://orch/whatif").mock(return_value=httpx.Response(200, json={"run_id": "w2", "result": {"verdict": verdict("GO", 78)}}))
+    assert client.post(f"/ideas/{iid}/whatif", json={"change": "narrower scope"}, headers=user).status_code == 200
+    import json as _j
+    assert _j.loads(route.calls.last.request.content)["change"] == {"hint": "narrower scope"}

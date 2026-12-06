@@ -58,8 +58,8 @@ def offline_predict(ideas: list[dict], recorded: dict[str, dict], verdict_fn, co
         if not rec:
             continue
         req = {"idea_id": it["id"], "profile": it["profile"], "scores": rec["scores"], "gates": rec["gates"]}
-        if config:
-            req["config"] = config
+        if config:  # verdict engine reads thresholds under cfg["thresholds"]; top-level T_go etc. would be ignored
+            req["config"] = {"thresholds": {k: config[k] for k in ("T_go", "T_no", "floor") if k in config}}
         v = verdict_fn(req)
         out[it["id"]] = {"verdict": v["verdict"], "score": v.get("score")}
     return out

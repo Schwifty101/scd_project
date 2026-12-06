@@ -17,6 +17,15 @@ _DEFAULTS = {
 }
 
 
+def repo_root(file: str):
+    """Nearest ancestor holding config/, rubrics/ or prompts/ (repo checkout or /app in an image); else cwd."""
+    from pathlib import Path
+    for p in Path(file).resolve().parents:
+        if any((p / d).is_dir() for d in ("config", "rubrics", "prompts")):
+            return p
+    return Path.cwd()
+
+
 def url(name: str) -> str:
     return os.getenv(name, _DEFAULTS[name]).rstrip("/")
 

@@ -43,7 +43,7 @@ def retrieve(run_id: str, idea: str) -> list[Evidence]:
     for q, kind in queries(idea):
         for e in agents.kb_search(run_id, "validators.retrieve", q, kind):
             seen.setdefault(e.evidence_id, e)
-    return list(seen.values())
+    return F.relevant(idea, list(seen.values()))
 
 
 def clarify(req: ValidateRequest, f: dict) -> list[str]:
@@ -66,7 +66,7 @@ def clarify(req: ValidateRequest, f: dict) -> list[str]:
 def validate(req: ValidateRequest) -> ValidateResponse:
     rid = req.run_id
     given = req.evidence is not None
-    evidence = list(req.evidence) if given else retrieve(rid, req.idea)
+    evidence = F.relevant(req.idea, req.evidence) if given else retrieve(rid, req.idea)  # orchestrator's deep search is unfiltered top-k
     niches_raw, _ = agents.call(rid, "validators.features", "KB_URL", "/niches", {}, timeout=15, method="get")
     niches = niches_raw.get("niches", []) if isinstance(niches_raw, dict) else (niches_raw or [])
     f = F.compute_features(req.idea, req.profile, evidence, niches, rid)

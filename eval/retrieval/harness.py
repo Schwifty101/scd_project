@@ -13,7 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services" / "kb"))
 FIXTURE = ROOT / "eval" / "retrieval" / "fixtures" / "cards.jsonl"
 SNAPSHOT = ROOT / "data" / "cards_snapshot.jsonl"
-QUERIES = ROOT / "eval" / "retrieval_queries.jsonl"
+QUERIES = ROOT / "eval" / "retrieval" / "queries_fixture.jsonl"   # CI gate, fixture corpus
+SNAPSHOT_QUERIES = ROOT / "eval" / "retrieval_queries.jsonl"       # real snapshot; "split": train|heldout; optional filters
 MODES = ("vector", "keyword", "hybrid")
 
 
@@ -62,7 +63,8 @@ def evaluate(cards: list[dict], queries: list[dict]) -> dict:
             rel = relevant_ids(q, cards)
             if not rel:
                 continue
-            got = [r["card_id"] for r, _ in core.ranked(SearchRequest(query=q["query"], k=10), mode)]
+            f = {k: q[k] for k in ("source", "niche", "date_from", "date_to", "kind") if k in q}
+            got = [r["card_id"] for r, _ in core.ranked(SearchRequest(query=q["query"], k=10, **f), mode)]
             top5 = set(got[:5])
             rec += len(rel & top5) / min(len(rel), 5)
             rr += next((1 / (i + 1) for i, g in enumerate(got) if g in rel), 0.0)
@@ -77,6 +79,10 @@ if __name__ == "__main__":
     try:
         cards = load_jsonl(SNAPSHOT if "--snapshot" in sys.argv else FIXTURE)
         print("corpus", len(cards), load_corpus(cards))
-        print(json.dumps(evaluate(cards, load_jsonl(QUERIES)), indent=1))
+        qs = load_jsonl(SNAPSHOT_QUERIES if "--snapshot" in sys.argv else QUERIES)
+        for split in ("all", "train", "heldout"):
+            sub = qs if split == "all" else [q for q in qs if q.get("split") == split]
+            if sub:
+                print(split, json.dumps(evaluate(cards, sub)))
     finally:
         stop_pg(srv, d)

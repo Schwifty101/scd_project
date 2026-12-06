@@ -76,7 +76,7 @@ def report(r) -> str:
 
 def yaml_diff(path: Path, proposed: dict) -> str:
     cur = yaml.safe_load(path.read_text()) if path.exists() else {}
-    new = {**cur, **proposed}
+    new = {**cur, "thresholds": {**(cur.get("thresholds") or {}), **proposed}}
     a, b = yaml.safe_dump(cur, sort_keys=True), yaml.safe_dump(new, sort_keys=True)
     return "".join(difflib.unified_diff(a.splitlines(True), b.splitlines(True), "current", "proposed"))
 
@@ -91,7 +91,7 @@ def main():
     p.add_argument("--verdict-url", default="http://verdict:8000")
     a = p.parse_args()
     base = yaml.safe_load(Path(a.config).read_text()) if Path(a.config).exists() else {}
-    base = {"T_go": 70, "T_no": 50, "floor": 1.5, **{k: v for k, v in (base or {}).items() if k in KEYS}}
+    base = {"T_go": 70, "T_no": 50, "floor": 1.5, **{k: v for k, v in ((base or {}).get("thresholds") or base or {}).items() if k in KEYS}}
     fn = ec.make_engine_fn(a.verdict_url, a.engine)
     r = run(ec.load_jsonl(a.labelled), {x["id"]: x for x in ec.load_jsonl(a.recorded)}, fn, base)
     d = yaml_diff(Path(a.config), r["proposed"])

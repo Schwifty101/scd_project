@@ -32,6 +32,18 @@ HIGH_SEVERITY = {"medical advice", "children's data", "face recognition", "firea
 BLOCKER_KW = ("child sexual", "malware", "ransomware", "stalk", "deepfake porn", "launder", "illegal", "firearm sale", "weapon sale")
 
 
+def _ct(text: str) -> set[str]:
+    return {t[:-1] if t.endswith("s") and len(t) > 4 else t for t in tokens(text) if len(t) >= 4}
+
+
+def relevant(idea: str, evidence: list[Evidence]) -> list[Evidence]:
+    """kb search always returns top-k, even for nonsense. Keep evidence sharing >=2 content words with the idea
+    (>=1 for very short ideas) so thin-evidence ideas really end up with no evidence. ponytail: lexical overlap proxy."""
+    it = _ct(idea)
+    need = 1 if len(it) <= 4 else 2
+    return [e for e in evidence if len(it & _ct(e.quote)) >= need]
+
+
 def _kw(text: str, kw: str) -> bool:
     return kw in text.lower()
 
@@ -70,11 +82,17 @@ def estimate_effort(idea: str, run_id: str) -> dict:
             "scope_spread": round(max(h, lh) / max(1.0, min(h, lh)), 2)}
 
 
+# required-skill tag -> user skill words that satisfy it (react/node count as javascript, etc.)
+SKILL_ALIAS = {
+    "javascript": ("javascript", "typescript", "react", "node", "vue", "angular"),
+}
+
+
 def skill_match(required: list[str], have: list[str]) -> float | None:
     if not have:
         return None
     hv = " ".join(have).lower()
-    return round(sum(r.lower() in hv for r in required) / len(required), 2) if required else 0.5
+    return round(sum(any(a in hv for a in SKILL_ALIAS.get(r.lower(), (r.lower(),))) for r in required) / len(required), 2) if required else 0.5
 
 
 def compute_fit(idea: str, compute: str) -> float:

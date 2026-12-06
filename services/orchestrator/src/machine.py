@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+from idea_common.svc import repo_root
 import os
 import time
 import uuid
@@ -48,7 +49,7 @@ class Config:
 
 def load_config(path: str | None = None) -> Config:
     here = Path(__file__).resolve()
-    for p in [path, os.getenv("BUDGETS_CONFIG"), here.parents[1] / "config/budgets.yaml", here.parents[3] / "config/budgets.yaml"]:
+    for p in [path, os.getenv("BUDGETS_CONFIG"), here.parents[1] / "config/budgets.yaml", repo_root(__file__) / "config/budgets.yaml"]:
         if p and Path(p).exists():
             raw = yaml.safe_load(Path(p).read_text()) or {}
             names = {f.name for f in fields(Config)}
@@ -577,4 +578,4 @@ class Engine:
         run.emit("result", "orchestrator", {"challenge": claim, "verdict": new.get("verdict"), "score": new.get("score")})
         await self.publish(run)
         self.store.save(run)
-        return {"critic": critic, "verdict": new}
+        return {"critic": critic, "verdict": new, "new_verdict": new}  # gateway persists `new_verdict`

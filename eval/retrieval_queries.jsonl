@@ -1,26 +1,30 @@
-{"query": "tool that turns recorded video calls into notes with action items", "relevant_keywords": ["transcri", "meeting"]}
-{"query": "MeetScribe alternatives for call summaries", "relevant_keywords": ["transcri", "speaker"]}
-{"query": "freelancers waiting too long to get paid, need automatic payment chasing", "relevant_keywords": ["invoice", "overdue"]}
-{"query": "wearable for my dog that detects scratching and poor sleep", "relevant_keywords": ["dog", "collar"]}
-{"query": "keeping cat vaccination history when changing clinics", "relevant_keywords": ["vaccination"]}
-{"query": "bot that reviews pull requests and finds bugs", "relevant_keywords": ["pull request", "review"]}
-{"query": "build a daily routine app with friends keeping you accountable", "relevant_keywords": ["habit"]}
-{"query": "plan dinners from leftover groceries before they expire", "relevant_keywords": ["pantry"]}
-{"query": "memorise Spanish words with spaced repetition", "relevant_keywords": ["spaced repetition"]}
-{"query": "automatic categorisation of bank transactions for budgeting", "relevant_keywords": ["bank", "budget"]}
-{"query": "passkey vault with family emergency access", "relevant_keywords": ["password", "vault"]}
-{"query": "which appliance is using the most electricity at home", "relevant_keywords": ["electricity"]}
-{"query": "help tracking job applications and interview stages", "relevant_keywords": ["application", "resume"]}
-{"query": "remove ums and silences from my episode audio", "relevant_keywords": ["podcast"]}
-{"query": "log sets and reps at the gym without a paywall", "relevant_keywords": ["sets"]}
-{"query": "plain English summary of risky contract clauses for founders", "relevant_keywords": ["contract"]}
-{"query": "predict which subscription customers will cancel", "relevant_keywords": ["churn"]}
-{"query": "private mood diary with reflection prompts", "relevant_keywords": ["journal"]}
-{"query": "reduce failed 3D prints before they start", "relevant_keywords": ["3d print"]}
-{"query": "right-size kubernetes pod requests to cut cloud spend", "relevant_keywords": ["kubernetes"]}
-{"query": "newsletter emails ending up in spam folders", "relevant_keywords": ["newsletter"]}
-{"query": "revision timetable that adapts to exam dates", "relevant_keywords": ["exam", "study"]}
-{"query": "software for landlords handling rent and repair requests", "relevant_keywords": ["landlord"]}
-{"query": "scan website for WCAG problems like low contrast and missing alt text", "relevant_keywords": ["accessib"]}
-{"query": "KubeTrim", "relevant_keywords": ["kubetrim"]}
-{"query": "StreakLoop streaks", "relevant_keywords": ["streakloop"]}
+{"query": "what does Mogura do for brands", "split": "train", "relevant_card_ids": ["card_bc2147c7a6"]}
+{"query": "accounting firm run by AI doing bookkeeping and taxes for startups", "split": "train", "relevant_card_ids": ["card_4a6a2b1fad", "card_f24c1fe079", "card_aa81f41670"]}
+{"query": "answer the phone for dentist offices automatically", "split": "train", "relevant_card_ids": ["card_99b7cf26ce", "card_d2e74889ba"]}
+{"query": "pet cancer screening using a blood sample", "split": "train", "relevant_card_ids": ["card_0eb497104d", "card_49ff70e64e"]}
+{"query": "software that spots mistakes in building plans before construction starts", "split": "train", "relevant_card_ids": ["card_dba9185f0e", "card_cb9186a12f"]}
+{"query": "AI lawyer for a company's contracts and legal questions", "split": "train", "relevant_card_ids": ["card_102dfde0f3", "card_791758b9da"]}
+{"query": "learn kubernetes hands on through a game or playground", "split": "train", "relevant_card_ids": ["card_3101df9322", "card_d932daa4dc"]}
+{"query": "chatbot that helps debug broken k8s clusters", "split": "train", "relevant_card_ids": ["card_ad1480b45d", "card_b6884114a7"]}
+{"query": "chrome add-on to copy tables from websites into spreadsheets", "split": "train", "relevant_card_ids": ["card_266ace50a5"]}
+{"query": "cheaper alternative to WhaleWisdom", "split": "train", "relevant_card_ids": ["card_a0df7a88e8"]}
+{"query": "password manager that doesn't keep any vault", "split": "train", "relevant_card_ids": ["card_4d3d906457"]}
+{"query": "how to give AI agents logins without sharing my passwords", "split": "train", "relevant_card_ids": ["card_3808e17f56", "card_9c1484bffc"]}
+{"query": "freelancers wasting time on admin instead of billable work", "split": "train", "relevant_card_ids": ["card_e98218958a"]}
+{"query": "pricing client projects when AI makes you faster", "split": "train", "relevant_card_ids": ["card_b3b7ef2b00"]}
+{"query": "free open source option instead of Claude Cowork", "split": "train", "relevant_card_ids": ["card_4fe6373b1a"]}
+{"query": "lightweight self hosted app monitoring single binary sqlite", "split": "train", "relevant_card_ids": ["card_cf45cf6f60"]}
+{"query": "search old conversations with my coding assistant", "split": "train", "relevant_card_ids": ["card_84c4660e18", "card_63e59cb7dd"]}
+{"query": "meeting transcriber that runs on my laptop", "split": "train", "relevant_card_ids": ["card_3a0d67b216"]}
+{"query": "simulated environments for training robots", "split": "train", "relevant_card_ids": ["card_19f2dfb000"]}
+{"query": "tool to auto apply to jobs", "split": "train", "relevant_card_ids": ["card_24cc2657d8", "card_634b1be4b1"]}
+{"query": "is this packaged food healthy browser helper", "split": "heldout", "relevant_card_ids": ["card_5b96a9f320"]}
+{"query": "clean up gmail storage taken by large attachments", "split": "heldout", "relevant_card_ids": ["card_b3cfaeea9e"]}
+{"query": "detect leaking pipes in large buildings with sensors", "split": "heldout", "relevant_card_ids": ["card_55c891e57a"]}
+{"query": "recruiting platform for big companies built around agents", "split": "heldout", "relevant_card_ids": ["card_474607e96e"]}
+{"query": "give my AI agent its own phone number", "split": "heldout", "relevant_card_ids": ["card_5abe141e1f", "card_b6be07a28b"]}
+{"query": "startups that automate law firm intake and billing", "split": "heldout", "relevant_card_ids": ["card_2fe1bb6895", "card_f870b34298"], "source": ["yc"]}
+{"query": "fix the docs your coding agents rely on", "split": "heldout", "relevant_card_ids": ["card_56f44da247"], "source": ["hackernews"], "date_from": "2026-11-01"}
+{"query": "practice spoken English with a conversational AI caller", "split": "heldout", "relevant_card_ids": ["card_056824358e"], "date_from": "2026-12-01"}
+{"query": "web dashboard to browse a redis instance", "split": "heldout", "relevant_card_ids": ["card_50d7aaf3e7"]}
+{"query": "domain names that cost nothing", "split": "train", "relevant_card_ids": ["card_536a766064"], "source": ["github"]}

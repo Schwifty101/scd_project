@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import uuid
 from datetime import datetime, timezone
@@ -15,7 +16,9 @@ from . import db
 CHUNK = 300
 POOL = 50      # candidates per retriever before fusion
 RRF_K = 60
-W_VEC = 0.25    # hashing embeddings are lexical+noisy; measured: equal weight hurt recall (ADR 0001)
+OVERLAP_W = 0.1
+HEAD_W = 1.0   # extra credit for a query term found in the card's name/summary
+W_VEC = 0.1     # hashing embeddings are lexical+noisy; measured: equal weight hurt recall (ADR 0001)
 
 
 def now() -> str:
@@ -106,14 +109,26 @@ _COLS = "ch.chunk_id, ch.card_id, ch.text, k.name, k.summary, k.source, k.url, k
 
 
 def _keyword(c, req: SearchRequest, words: list[str]) -> list[dict]:
+    """OR-match candidates, ranked by IDF-weighted term coverage (head = name+summary counts extra).
+    ponytail: one extra seq-scan count per search for the IDFs; cache df if the KB grows past ~1e5 chunks."""
     if not words:
         return []
+    n = c.execute("SELECT count(*) AS n FROM kb_chunks").fetchone()["n"]
+    dfs = c.execute("SELECT " + ",".join(f"count(*) FILTER (WHERE tsv @@ to_tsquery('english', %s)) AS d{i}"
+                                          for i in range(len(words))) + " FROM kb_chunks", words).fetchone()
+    live = [(w, math.log(1 + (n - d + 0.5) / (d + 0.5))) for i, w in enumerate(words) if (d := dfs[f"d{i}"])]
+    if not live:
+        return []
     w, p = _where(req)
+    score = " + ".join("%s * ((ch.tsv @@ to_tsquery('english', %s))::int + HEAD_W * "
+                       "(to_tsvector('english', k.name || ' ' || k.summary) @@ to_tsquery('english', %s))::int)"
+                       for _ in live).replace("HEAD_W", str(HEAD_W))
+    sp = [x for t, idf in live for x in (idf, t, t)]
     return c.execute(
-        f"""SELECT {_COLS} FROM kb_chunks ch JOIN kb_cards k ON k.id=ch.card_id,
-            to_tsquery('english', %s) q WHERE ch.tsv @@ q AND {w}
-            ORDER BY ts_rank_cd(ch.tsv, q) DESC, ch.chunk_id LIMIT {POOL}""",
-        [" | ".join(words)] + p).fetchall()
+        f"""SELECT {_COLS}, ({score}) AS kscore FROM kb_chunks ch JOIN kb_cards k ON k.id=ch.card_id
+            WHERE ch.tsv @@ to_tsquery('english', %s) AND {w}
+            ORDER BY kscore DESC, ch.chunk_id LIMIT {POOL}""",
+        sp + [" | ".join(t for t, _ in live)] + p).fetchall()
 
 
 def _vector(c, req: SearchRequest) -> list[dict]:
@@ -143,7 +158,7 @@ def rerank(req: SearchRequest, fused: list[tuple[dict, float]]) -> list[tuple[di
         recency = 0.05 * max(0.0, 1 - age / 730) if age is not None else 0.0
         name = r["name"].lower()
         exact = 0.5 if len(name) >= 3 and re.search(rf"\b{re.escape(name)}\b", req.query.lower()) else 0.0
-        out.append((r, s / top + 0.2 * overlap + recency + exact))
+        out.append((r, s / top + OVERLAP_W * overlap + recency + exact))
     return sorted(out, key=lambda x: -x[1])
 
 

@@ -5,7 +5,9 @@ product. Skeptic objections count only if critic /check says they are evidence-b
 supported objection with strength >= STRENGTH_THRESHOLD. Rounds hard-capped at 3 (HARD_ROUND_CAP; MAX_ROUNDS lower).
 """
 import json
+from idea_common.svc import repo_root
 import os
+import re
 from pathlib import Path
 
 from idea_common import llm
@@ -16,7 +18,7 @@ from .clients import call
 
 HARD_ROUND_CAP = 3
 N_IDEAS = 3
-_PROMPTS = Path(os.getenv("PROMPTS_DIR", Path(__file__).resolve().parents[3] / "prompts"))
+_PROMPTS = Path(os.getenv("PROMPTS_DIR", repo_root(__file__) / "prompts"))
 _RANK = {"rising": 2, "flat": 1, "saturated": 0}
 
 
@@ -61,6 +63,10 @@ def search(ctx, query, **kw):
     return out.get("items", [])
 
 
+def _words(text: str) -> set[str]:
+    return {t.rstrip("s") for t in re.findall(r"[a-z0-9]{4,}", text.lower())}
+
+
 # (1) niches + gaps
 def pick_niches(ctx, profile, niche):
     if niche:
@@ -85,6 +91,11 @@ def pick_niches(ctx, profile, niche):
     gaps = []
     for n in names:
         gaps += [g for g in call("ANALYST_URL", "GET", "/gaps", params={"niche": n}) if g.get("evidence_ids")]
+    if not gaps and niche:  # free-text niche ("developer tools") matches no cluster name: rank all gaps by word overlap
+        want = _words(niche)
+        scored = [(len(want & _words(f"{g['gap']} {g.get('niche', '')}")), g)
+                  for g in call("ANALYST_URL", "GET", "/gaps") if g.get("evidence_ids")]
+        gaps = [g for n, g in sorted(scored, key=lambda t: -t[0])[:8] if n]
     return names, gaps
 
 

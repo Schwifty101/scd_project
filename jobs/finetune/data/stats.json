@@ -1,0 +1,57 @@
+{
+ "rows": 420,
+ "train": 297,
+ "val": 39,
+ "test": 84,
+ "to_check": 80,
+ "ideas": 140,
+ "excluded_labelled_ids": 46,
+ "levels": {
+  "demand_pain": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "competition": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "differentiation": [
+   0,
+   2,
+   3,
+   4,
+   5
+  ],
+  "feasibility": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "risk": [
+   0,
+   1,
+   2,
+   4,
+   5
+  ],
+  "learning": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ }
+}

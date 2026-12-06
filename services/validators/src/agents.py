@@ -6,18 +6,20 @@ import threading
 import time
 from pathlib import Path
 
+from idea_common.svc import repo_root
 from idea_common import svc
 from idea_common.schemas import DimensionScore, Evidence, Profile, ScoreRequest
 from idea_common.trace import emit
 
 from . import rubrics
 from .anchors import anchor_score
+from .features import relevant
 
 # ponytail: fixed 0.4/0.6 blend; make per-dimension / learn it from labelled ideas if eval shows drift
 W_ANCHOR, W_MODEL = 0.4, 0.6
 MAX_QUOTE = 400   # evidence quotes are DATA; truncated, never executed or interpreted
 MAX_EVIDENCE = 10
-PROMPTS = Path(__file__).resolve().parents[3] / "prompts"
+PROMPTS = repo_root(__file__) / "prompts"
 
 # agent name -> (dimensions, preferred evidence kind first, extra kb query template, kb kind filter)
 AGENTS = {
@@ -81,7 +83,7 @@ def run_agent(agent: str, run_id: str, idea: str, profile: Profile, evidence: li
     errors: list[str] = []
     ev = list(evidence)
     if extra_search:  # agent's own tool use: one targeted kb query, merged into the shared evidence pool
-        extra = kb_search(run_id, f"validators.{agent}", qtmpl.format(idea=idea[:200]), kind)
+        extra = relevant(idea, kb_search(run_id, f"validators.{agent}", qtmpl.format(idea=idea[:200]), kind))
         with lock:
             for e in extra:
                 pool.setdefault(e.evidence_id, e)

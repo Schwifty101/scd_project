@@ -9,7 +9,7 @@ import tune
 
 def fake_verdict(req):
     """Stand-in engine: mean score*20 vs thresholds; abstained-everything -> INSUFFICIENT_EVIDENCE."""
-    cfg = req.get("config") or {}
+    cfg = (req.get("config") or {}).get("thresholds", {})  # real engine nests thresholds
     sc = [s for s in req["scores"] if not s.get("abstained")]
     if not sc:
         return {"verdict": "INSUFFICIENT_EVIDENCE", "score": 0}

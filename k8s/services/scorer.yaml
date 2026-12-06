@@ -23,7 +23,7 @@ spec:
         - configMapRef: {name: app-env}
         - secretRef: {name: app-secrets}
         env:
-        - {name: MODEL_DIR, value: /models}
+        - {name: MODEL_PATH, value: /models/scorer-lora-v1.Q4_K_M.gguf}  # scorer reads MODEL_PATH (file); falls back to hosted if absent
         livenessProbe:
           httpGet: {path: /health, port: 8000}
           initialDelaySeconds: 10

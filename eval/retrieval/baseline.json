@@ -1,1 +1,2 @@
-{"hybrid_recall@5":0.80,"hybrid_mrr":0.90}
+{"fixture": {"hybrid_recall@5": 0.82, "hybrid_mrr": 0.92},
+ "snapshot": {"hybrid_recall@5": 0.70, "hybrid_mrr": 0.67, "heldout_hybrid_recall@5": 0.90}}
