@@ -18,7 +18,7 @@ Changes from the original architecture, all driven by something we measured or b
 | Traces as JSONL files, not a DB | Simplest thing that supports replay (ADR 0004) |
 | NetworkPolicy enforced by k3s' built-in controller | No Calico/Cilium needed (ADR 0002) |
 
-Not finished: fine-tuning is prepared but **not run**; eval labels are **drafts**; some GitHub and Jenkins evidence is pending (section 8).
+Not finished: fine-tuning is prepared but **not run**; eval labels are **drafts**; GitHub-side evidence (protected main, PRs, Actions) is pending; Jenkins deploy stages were not run (section 8).
 
 ## 2. Modules and architecture figure
 
@@ -190,13 +190,13 @@ Comparison table (metrics defined in `jobs/finetune/evaluate.py`):
 | NO-GO | 0 | 4 | 6 | 4 |
 | INSUFFICIENT | 0 | 2 | 0 | 5 |
 
-- **Drift.** `/drift/snapshot` and `/drift` compare freshness, niche coverage and verdict distribution after ingestion. The endpoints exist; no saved drift snapshot is in the repo yet.
-- **Dashboard.** `/dashboard` (agentops) and Prometheus `/metrics`: cost per verdict, latency per agent, cache hit rate, fallbacks, approvals, blocked injections.
-- **Groq free tier.** Each model allows 8,000 tokens per minute and 200,000 tokens per day; one Validate run costs about 20k tokens (about 10 calls), so one development day exhausted a model. Routing: `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-120b` with a stable agent-to-model mapping and fail-over on 429 (ADR 0005). Bulk evaluation uses the stub backend; the real model ran the end-to-end flow **24 of 24 times locally**.
+- **Drift.** `/drift/snapshot` and `/drift` compare freshness, niche coverage and verdict distribution between snapshots. Two snapshots were taken; the KB stats were identical, so the report shows no change. That demonstrates the mechanism, not a detected drift.
+- **Dashboard.** `/dashboard` (agentops) and Prometheus `/metrics`. It shows 35 runs and 30 verdicts at about 0.0004 USD per verdict. Known limit: **cache-hit rate reads 0% and approvals read {}** because those counters are not fed into AgentOps (the gateway cache and approvals do work; only the telemetry is missing).
+- **Groq free tier.** Each model allows 8,000 tokens per minute and 200,000 tokens per day; one Validate run costs about 20k tokens (about 10 calls), so one development day exhausted a model. Routing: `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-120b` with a stable agent-to-model mapping and fail-over on 429 (ADR 0005). Bulk evaluation uses the stub backend; the real model ran the end-to-end flow **24 of 24 times locally**. In the final real-Groq runs a what-if takes about 5 minutes on the rate-limited free tier, so the gateway what-if timeout is 900 s. The Discover and History/compare screenshots were captured on the deterministic stub scorer because the daily Groq quota was exhausted.
 
 ## 7. Platform
 
-**Pipeline.** GitHub Actions `pr-checks` on every PR: ruff, mypy per service, pytest per service (one session each), retrieval quality gate, UI tests; Docker build for all 13 images with Trivy (fail on CRITICAL); `kubectl kustomize | kubeconform`. Jenkins (`Jenkinsfile`): Checkout, Test (lint + verdict + common tests), Build and push (tag = short git SHA to the local registry), Deploy, Smoke test, Nightly evaluation; `FORCE_FAIL` demonstrates a red run. Status: the recorded Jenkins run in `docs/jenkins/green_run.log` stopped at Build and push with `docker: command not found` (exit 127), later stages skipped. It is **not green yet**.
+**Pipeline.** GitHub Actions `pr-checks` on every PR: ruff, mypy per service, pytest per service (one session each), retrieval quality gate, UI tests; Docker build for all 13 images with Trivy (fail on CRITICAL); `kubectl kustomize | kubeconform`. Jenkins (`Jenkinsfile`): Checkout, Test (lint + verdict + common tests), Build and push (tag = short git SHA to the local registry), Deploy, Smoke test, Nightly evaluation; `FORCE_FAIL` demonstrates a red run. Status (console logs in `docs/jenkins/`): builds #1 to #4 failed while the pipeline was being set up; **#5 is green with DEPLOY=false** (tests and image build/push pass, deploy, smoke and nightly stages skipped by their `when` conditions, so deploy is not exercised by Jenkins); **#6 is red on purpose with FORCE_FAIL=true** (test stage fails, nothing after it runs).
 
 **Kubernetes design** (`k8s/`, Kustomize, namespace `idea-validator`, local k3d): one Deployment and Service per module, Postgres StatefulSet with PVC, Redis, ConfigMaps for verdict, budgets and sources, Secrets for keys (example file only in git), Ingress to the UI, CronJobs for scouts, an evaluation Job, HPA on the gateway, liveness and readiness probes. `maxUnavailable=0` so old pods keep serving during a rollout.
 
@@ -206,7 +206,7 @@ Comparison table (metrics defined in `jobs/finetune/evaluate.py`):
 
 **Requests and limits** (`docs/resources.md`): `kubectl top pods` sampled every 8 s for 60 s, idle then under synthetic LLM-free load (kb search, verdict, gateway health, UI). Rule: CPU request = max(2 x idle, 0.25 x peak); memory request = 1.25 x peak; limits = 2 x peak (CPU min 100m, memory min 128Mi). Examples: kb idle 10m, peak 948m, so request 240m, limit 1900m; verdict peak 482m, request 120m, limit 1000m; most LLM-bound services idle around 5 to 9m so request 10 to 20m and limit 100m. One manual override: the gateway CPU request was raised from the rule's 30m to 100m because the HPA scales at 70% of the request (21m) and held 5 replicas on near-idle traffic.
 
-**Rollout and rollback.** `scripts/rollback_demo.sh` sets a non-existent image, expects the rollout to fail while old pods serve, runs `rollout undo`, and prints history. The script is in the repo; its captured output is not, so we do not claim a result here.
+**Rollout and rollback.** `scripts/rollback_demo.sh` sets a non-existent image, expects the rollout to fail while old pods serve, runs `rollout undo`, and prints history. Verified: the bad image stalled with ImagePullBackOff while both old gateway pods kept serving, then `rollout undo` restored the last good revision (screenshots `rollout.png`, `rollback.png`).
 
 ## 8. Known limits and next steps
 
@@ -218,8 +218,9 @@ Full list in `docs/KNOWN_LIMITS.md`. The honest summary:
 4. **Hashing embeddings** make vector search near-useless (0.111 recall@5). Next: a real embedding model.
 5. **Learning and risk often abstain**, so many verdicts rest on four or five dimensions (ADR 0006).
 6. **Groq quota** (8k tokens per minute, 200k per day per model) limits real-model runs.
-7. **GitHub steps pending:** protected main, PR and Actions screenshots, merge-conflict PR; Jenkins needs Docker access inside its container for a green run; rollback and drift evidence still to capture.
-8. Contribution table and AI-usage "what you changed" column are for the team to complete.
+7. **GitHub steps pending:** protected main, PR and Actions screenshots, merge-conflict PR. Jenkins deploy stages were not run (green build is DEPLOY=false).
+8. **Telemetry gaps:** dashboard cache-hit rate and approvals are not fed into AgentOps; drift snapshots so far show no change.
+9. Contribution table and AI-usage "what you changed" column are for the team to complete.
 
 ## Appendix: Screenshots
 

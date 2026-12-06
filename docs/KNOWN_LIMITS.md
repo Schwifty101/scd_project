@@ -8,7 +8,7 @@
 6. **Groq free tier.** 8,000 tokens/min and 200,000 tokens/day per model; one Validate is about 20k tokens. Agents are spread over three models with 429 fail-over.
 7. **Reddit and Product Hunt connectors** need credentials we did not use; the snapshot has 3 sources.
 8. **GitHub-side evidence pending:** protected main, PR checks screenshots, merge-conflict PR, Actions green/red runs. The workflow file exists but has not been captured here.
-9. **Jenkins:** the recorded run (`docs/jenkins/green_run.log`) failed at "Build and push" (`docker: command not found` inside the Jenkins container, exit 127); later stages were skipped. Despite the file name it is not a green run.
-10. **Rollout/rollback and drift:** `scripts/rollback_demo.sh` exists but no captured output is in the repo; no `drift_*.json` snapshot has been saved.
+9. **Jenkins:** build #5 is green with DEPLOY=false, so deploy/smoke/nightly stages were not run by Jenkins; #6 is the intentional FORCE_FAIL run; #1-4 failed during setup.
+10. **Telemetry gaps and drift:** the AgentOps dashboard shows cache-hit rate 0% and approvals {} because those counters are not fed into it. Two drift snapshots exist with identical KB stats, so no drift has been observed. Real-Groq what-if takes ~5 min (gateway timeout 900 s); Discover/History screenshots used the stub scorer after the daily quota ran out.
 11. **Single replica agentops and JSONL traces** (ADR 0004); no retention policy.
 12. **Contribution table and AI log "What you changed" column** are for the team to fill.
