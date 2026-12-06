@@ -17,14 +17,15 @@ pipeline {
     stage('Test') {
       steps {
         script { if (params.FORCE_FAIL) { error('FORCE_FAIL=true: failing the test stage on purpose') } }
-        // fast subset: lint + verdict and gateway unit tests (venv cached in JENKINS_HOME)
+        // fast subset: lint + verdict and common unit tests (venv cached in JENKINS_HOME)
         sh '''
           V=$JENKINS_HOME/ci-venv; [ -d $V ] || python3 -m venv $V
           . $V/bin/activate
           pip install -q pytest==8.3.4 pytest-asyncio==0.25.0 respx==0.22.0 ruff==0.8.4 ./common \
             -r services/verdict/requirements.txt -r services/gateway/requirements.txt
           ruff check common services/verdict/src services/gateway/src
-          for s in verdict gateway; do (cd services/$s && PYTHONPATH=. python -m pytest -q -x); done
+          (cd services/verdict && PYTHONPATH=. python -m pytest -q -x)
+          python -m pytest -q -x common/tests   # gateway tests need embedded postgres (refuses to run as root) -> run in GitHub Actions
         '''
       }
     }

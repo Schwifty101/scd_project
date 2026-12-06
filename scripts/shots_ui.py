@@ -93,14 +93,15 @@ def main() -> None:
             drive_prompts(pg, "#result .verdict")
             snap(pg, "ui_verdict_card", "Verdict card: verdict, gates, six scores with evidence links, weights, confidence, stability (U6)", locator="#result")
 
-            if pg.locator("#result .apply").count():
-                pg.locator("#result .apply").first.click()
-                pg.wait_for_selector("#result .verdict .ver:has-text('v2')", timeout=420000)
-                snap(pg, "ui_whatif_v2", "'What would make this GO?': applying a change gives version 2, recomputed by the verdict engine (U7)", locator="#result")
             if pg.locator("#result .challenge").count():
                 pg.locator("#result .challenge").first.click()
                 pg.wait_for_selector("#result .chal", timeout=120000)
                 snap(pg, "ui_challenge", "Challenge pressed on a claim: the critic re-checks it against its evidence and defends or removes it (U8)", locator="#result")
+            if pg.locator("#result .apply").count():
+                pg.locator("#result .apply").first.click()
+                pg.wait_for_selector("#msg.ok:has-text('Applied')", timeout=900000)  # app opens the idea's versions view
+                pg.wait_for_timeout(1500)
+                snap(pg, "ui_whatif_v2", "'What would make this GO?': applying a change creates version 2, recomputed by the verdict engine (U7)", full=True)
 
         if want("thin"):
             pg.click("[data-go=validate]")

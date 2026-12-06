@@ -2,6 +2,7 @@
 # usage: scripts/jenkins_run.sh <green|fail|deploy> [logfile]
 #   green  = DEPLOY=false (test, build, push)   fail = FORCE_FAIL=true   deploy = full pipeline incl. cluster deploy
 set -euo pipefail
+LOG="${2:-}"; [ -z "$LOG" ] || LOG="$(cd "$(dirname "$LOG")" && pwd)/$(basename "$LOG")"
 cd "$(dirname "$0")/../jenkins"
 . ./.env
 J=http://localhost:8081; JOB=job/idea-validator; A="admin:$JENKINS_ADMIN_PASSWORD"
@@ -20,5 +21,5 @@ until R=$(curl -fs -u "$A" "$J/$JOB/$N/api/json?tree=result,building" | python3 
 echo "result: $R"
 curl -fs -u "$A" "$J/$JOB/$N/wfapi/describe" | python3 -c 'import sys,json
 for s in json.load(sys.stdin)["stages"]: print("  %-24s %s"%(s["name"],s["status"]))'
-[ -z "${2:-}" ] || curl -fs -u "$A" "$J/$JOB/$N/consoleText" > "$2"
+[ -z "$LOG" ] || curl -fs -u "$A" "$J/$JOB/$N/consoleText" > "$LOG"
 echo "$J/$JOB/$N/"

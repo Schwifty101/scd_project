@@ -1,0 +1,170 @@
+Started by user admin
+Checking out git file:///repo into /var/jenkins_home/jobs/idea-validator/workspace@script/d22083e5993c3f4cbd08a7871e4c62429cb8cc9a3bab182e846d1413d7f1dc79 to read Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/jobs/idea-validator/workspace@script/d22083e5993c3f4cbd08a7871e4c62429cb8cc9a3bab182e846d1413d7f1dc79/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///repo # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 # timeout=10
+Commit message: "ci copy2"
+ > git rev-list --no-walk ea2b899287cef3e1d4a8430a3654575f9be554a6 # timeout=10
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/jobs/idea-validator/workspace
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/jobs/idea-validator/workspace/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///repo # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 # timeout=10
+Commit message: "ci copy2"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+[2026-12-06T16:12:29.890Z] The recommended git tool is: NONE
+[2026-12-06T16:12:29.890Z] No credentials specified
+[2026-12-06T16:12:29.891Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/jobs/idea-validator/workspace/.git # timeout=10
+[2026-12-06T16:12:29.895Z] Fetching changes from the remote Git repository
+[2026-12-06T16:12:29.896Z]  > git config remote.origin.url file:///repo # timeout=10
+[2026-12-06T16:12:29.899Z] Fetching upstream changes from file:///repo
+[2026-12-06T16:12:29.899Z]  > git --version # timeout=10
+[2026-12-06T16:12:29.903Z]  > git --version # 'git version 2.47.3'
+[2026-12-06T16:12:29.903Z]  > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-06T16:12:29.914Z]  > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+[2026-12-06T16:12:29.917Z] Checking out Revision 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 (refs/remotes/origin/main)
+[2026-12-06T16:12:29.917Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-06T16:12:29.919Z]  > git checkout -f 89bc8a1f286d886c9ac9e4681fafe58f0c912e71 # timeout=10
+[2026-12-06T16:12:29.926Z] Commit message: "ci copy2"
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-12-06T16:12:30.235Z] + git rev-parse --short=7 HEAD
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] sh
+[2026-12-06T16:12:30.659Z] + V=/var/jenkins_home/ci-venv
+[2026-12-06T16:12:30.659Z] + [ -d /var/jenkins_home/ci-venv ]
+[2026-12-06T16:12:30.659Z] + . /var/jenkins_home/ci-venv/bin/activate
+[2026-12-06T16:12:30.659Z] + deactivate nondestructive
+[2026-12-06T16:12:30.659Z] + [ -n  ]
+[2026-12-06T16:12:30.659Z] + [ -n  ]
+[2026-12-06T16:12:30.659Z] + hash -r
+[2026-12-06T16:12:30.659Z] + [ -n  ]
+[2026-12-06T16:12:30.659Z] + unset VIRTUAL_ENV
+[2026-12-06T16:12:30.659Z] + unset VIRTUAL_ENV_PROMPT
+[2026-12-06T16:12:30.659Z] + [ ! nondestructive = nondestructive ]
+[2026-12-06T16:12:30.660Z] + uname
+[2026-12-06T16:12:30.660Z] + export VIRTUAL_ENV=/var/jenkins_home/ci-venv
+[2026-12-06T16:12:30.660Z] + _OLD_VIRTUAL_PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+[2026-12-06T16:12:30.660Z] + PATH=/var/jenkins_home/ci-venv/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+[2026-12-06T16:12:30.660Z] + export PATH
+[2026-12-06T16:12:30.660Z] + VIRTUAL_ENV_PROMPT=ci-venv
+[2026-12-06T16:12:30.660Z] + export VIRTUAL_ENV_PROMPT
+[2026-12-06T16:12:30.660Z] + [ -n  ]
+[2026-12-06T16:12:30.660Z] + [ -z  ]
+[2026-12-06T16:12:30.660Z] + _OLD_VIRTUAL_PS1=# 
+[2026-12-06T16:12:30.660Z] + PS1=(ci-venv) # 
+[2026-12-06T16:12:30.660Z] + export PS1
+[2026-12-06T16:12:30.660Z] + hash -r
+[2026-12-06T16:12:30.660Z] + pip install -q pytest==8.3.4 pytest-asyncio==0.25.0 respx==0.22.0 ruff==0.8.4 ./common -r services/verdict/requirements.txt -r services/gateway/requirements.txt
+[2026-12-06T16:12:33.155Z] + ruff check common services/verdict/src services/gateway/src
+[2026-12-06T16:12:33.156Z] All checks passed!
+[2026-12-06T16:12:33.157Z] + cd services/verdict
+[2026-12-06T16:12:33.157Z] + PYTHONPATH=. python -m pytest -q -x
+[2026-12-06T16:12:33.157Z] /var/jenkins_home/ci-venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:207: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+[2026-12-06T16:12:33.157Z] The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+[2026-12-06T16:12:33.157Z] 
+[2026-12-06T16:12:33.157Z]   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+[2026-12-06T16:12:33.409Z] ................................                                         [100%]
+[2026-12-06T16:12:33.410Z] =============================== warnings summary ===============================
+[2026-12-06T16:12:33.410Z] ../../../../../ci-venv/lib/python3.13/site-packages/starlette/testclient.py:40
+[2026-12-06T16:12:33.410Z]   /var/jenkins_home/ci-venv/lib/python3.13/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+[2026-12-06T16:12:33.410Z]     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+[2026-12-06T16:12:33.410Z] 
+[2026-12-06T16:12:33.410Z] -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[2026-12-06T16:12:33.410Z] 32 passed, 1 warning in 0.31s
+[2026-12-06T16:12:33.662Z] + python -m pytest -q -x common/tests
+[2026-12-06T16:12:33.662Z] /var/jenkins_home/ci-venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:207: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+[2026-12-06T16:12:33.662Z] The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+[2026-12-06T16:12:33.662Z] 
+[2026-12-06T16:12:33.662Z]   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+[2026-12-06T16:12:33.913Z] ......                                                                   [100%]
+[2026-12-06T16:12:33.913Z] 6 passed in 0.05s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build and push)
+[Pipeline] sh
+[2026-12-06T16:12:34.315Z] + scripts/build_push_images.sh 89bc8a1
+[2026-12-06T16:12:34.325Z] scripts/build_push_images.sh: line 9: docker: command not found
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to test cluster)
+Stage "Deploy to test cluster" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke test)
+Stage "Smoke test" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Nightly evaluation)
+Stage "Nightly evaluation" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+[2026-12-06T16:12:34.653Z] Pipeline FAILED at tag 89bc8a1: nothing after the failing stage was deployed.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+ERROR: script returned exit code 127
+Finished: FAILURE

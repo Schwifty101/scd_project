@@ -64,7 +64,7 @@ def whatif(iid, uid, body):
     change = dict(body.change) if isinstance(body.change, dict) else {"hint": body.change}  # orchestrator wants an object
     change.setdefault("idea_text", prev)  # don't depend on the orchestrator still holding the run
     out = clients.orch("POST", "/whatif", {"idea_id": iid, "version": base, "run_id": run_id, "change": change, "new_version": cur + 1},
-                      timeout=300)  # re-runs all scorers; minutes on a real model, not 60s
+                      timeout=900)  # re-runs all scorers; 5+ minutes on the rate-limited free-tier model
     new_v = out["version"] if isinstance(out.get("version"), int) and out["version"] > cur else cur + 1
     res = out["result"] if isinstance(out.get("result"), dict) else dict(out)
     res.setdefault("idea_text", f"{prev}\n[what-if] {body.change}")

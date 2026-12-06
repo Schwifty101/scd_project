@@ -12,11 +12,11 @@ credentials:
   system:
     domainCredentials:
       - credentials:
-          - fileSystem:
+          - file:
               scope: GLOBAL
               id: kubeconfig
               fileName: kubeconfig
-              data: "${base64:${readFile:/kubeconfig/config}}"
+              secretBytes: "${base64:${readFile:/kubeconfig/config}}"
 unclassified:
   location:
     url: http://localhost:8081/
