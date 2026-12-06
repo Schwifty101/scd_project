@@ -1,0 +1,18 @@
+# M11 Verdict Engine config. Mounted from ConfigMap in k8s (env VERDICT_CONFIG).
+# Weight order: demand_pain, competition, differentiation, feasibility, risk, learning. Each goal sums to 100.
+weights:
+  startup:        {demand_pain: 25, competition: 20, differentiation: 20, feasibility: 15, risk: 15, learning: 5}
+  portfolio:      {demand_pain: 15, competition: 15, differentiation: 15, feasibility: 25, risk: 10, learning: 20}
+  course_project: {demand_pain: 10, competition: 10, differentiation: 15, feasibility: 35, risk: 10, learning: 20}
+thresholds:
+  T_go: 70
+  T_no: 50
+  floor: 1.5
+  min_confidence: 0.5
+  sensitivity_pct: 20
+  objection_penalty: 0.5
+  objection_cap: 1.0
+  objection_conf_penalty: 0.1
+versions:
+  engine: m11@v1
+  profile_weights: w1

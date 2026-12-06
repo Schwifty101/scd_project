@@ -1,0 +1,20 @@
+dimension: demand_pain
+version: 1
+scale: 0-5
+rule: highest matching anchor wins; every claim needs evidence_ids, none -> abstain (confidence 0)
+features: [n_sources, n_platforms, complaint_count, trend_growth]
+output_schema: "score, confidence, evidence_ids, reason"
+anchors:
+  0: "No evidence of the problem: complaint_count = 0 and n_sources = 0."
+  1: "Anecdotal: complaint_count 1-2, n_platforms = 1."
+  2: "Weak: complaint_count 3-5, n_platforms <= 2, trend_growth <= 0 (flat or shrinking)."
+  3: "Moderate: complaint_count 6-10, n_platforms >= 2, trend_growth between 0 and 0.2."
+  4: "Strong: complaint_count 11-20, n_platforms >= 3, trend_growth between 0.2 and 0.5."
+  5: "Very strong: complaint_count > 20, n_platforms >= 3, n_sources >= 8, trend_growth > 0.5."
+examples:
+  - {input: {n_sources: 0, n_platforms: 0, complaint_count: 0, trend_growth: 0}, expected: {score: 0, evidence_ids: []}}
+  - {input: {n_sources: 1, n_platforms: 1, complaint_count: 2, trend_growth: 0}, expected: {score: 1, evidence_ids: ["c1#c0"]}}
+  - {input: {n_sources: 4, n_platforms: 2, complaint_count: 4, trend_growth: -0.1}, expected: {score: 2, evidence_ids: ["c2#c0", "c3#c1"]}}
+  - {input: {n_sources: 6, n_platforms: 2, complaint_count: 8, trend_growth: 0.1}, expected: {score: 3, evidence_ids: ["c4#c0", "c5#c0"]}}
+  - {input: {n_sources: 9, n_platforms: 3, complaint_count: 15, trend_growth: 0.35}, expected: {score: 4, evidence_ids: ["c6#c0", "c7#c2"]}}
+  - {input: {n_sources: 12, n_platforms: 4, complaint_count: 30, trend_growth: 0.8}, expected: {score: 5, evidence_ids: ["c8#c0", "c9#c1", "c10#c0"]}}

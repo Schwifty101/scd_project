@@ -1,0 +1,6 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+prometheus-client==0.21.1
+# optional, only when serving the fine-tuned GGUF (CPU): llama-cpp-python==0.3.2

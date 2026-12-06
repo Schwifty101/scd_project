@@ -1,0 +1,20 @@
+dimension: feasibility
+version: 1
+scale: 0-5
+rule: ratio = effort_hours / available_hours (profile total hours); highest matching anchor wins; both conditions must hold
+features: [effort_hours, available_hours, skill_match, compute]
+output_schema: "score, confidence, evidence_ids, reason"
+anchors:
+  0: "Out of reach: ratio > 1.25 or skill_match < 0.2."
+  1: "Very hard: ratio <= 1.25 and skill_match >= 0.2."
+  2: "Tight: ratio <= 1.0 and skill_match >= 0.35."
+  3: "Doable: ratio <= 0.8 and skill_match >= 0.5."
+  4: "Comfortable: ratio <= 0.6 and skill_match >= 0.7."
+  5: "Easy: ratio <= 0.4 and skill_match >= 0.85."
+examples:
+  - {input: {effort_hours: 400, available_hours: 200, skill_match: 0.6}, expected: {score: 0, evidence_ids: ["c1#c0"]}}
+  - {input: {effort_hours: 240, available_hours: 200, skill_match: 0.5}, expected: {score: 1, evidence_ids: ["c2#c0"]}}
+  - {input: {effort_hours: 190, available_hours: 200, skill_match: 0.4}, expected: {score: 2, evidence_ids: ["c3#c0"]}}
+  - {input: {effort_hours: 150, available_hours: 200, skill_match: 0.6}, expected: {score: 3, evidence_ids: ["c4#c0"]}}
+  - {input: {effort_hours: 110, available_hours: 200, skill_match: 0.8}, expected: {score: 4, evidence_ids: ["c5#c0"]}}
+  - {input: {effort_hours: 60, available_hours: 200, skill_match: 0.9}, expected: {score: 5, evidence_ids: ["c6#c0"]}}

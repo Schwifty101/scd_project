@@ -1,0 +1,9 @@
+# GPU training deps (NOT installed in the repo venv; installed in Colab by train_colab.ipynb)
+transformers>=4.46
+peft>=0.13
+trl>=0.12
+datasets>=3.0
+accelerate>=1.0
+bitsandbytes>=0.44
+pyyaml
+sentencepiece

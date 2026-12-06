@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyst
+  labels: {app: analyst}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: analyst}
+  template:
+    metadata:
+      labels: {app: analyst}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001}
+      containers:
+      - name: analyst
+        image: idea/analyst:GITSHA
+        ports: [{containerPort: 8000}]
+        envFrom:
+        - configMapRef: {name: app-env}
+        - secretRef: {name: app-secrets}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet: {path: /ready, port: 8000}
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests: {cpu: 50m, memory: 128Mi}
+          limits: {cpu: "500m", memory: 512Mi}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analyst
+  labels: {app: analyst}
+spec:
+  selector: {app: analyst}
+  ports: [{port: 8000, targetPort: 8000}]

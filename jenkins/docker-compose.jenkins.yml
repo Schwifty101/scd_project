@@ -1,0 +1,21 @@
+# Jenkins with docker socket + kubectl. Usage: see jenkins/README.md
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM jenkins/jenkins:2.479.2-lts-jdk17
+        USER root
+        RUN apt-get update && apt-get install -y --no-install-recommends docker.io python3 python3-venv curl ca-certificates \
+         && curl -fsSLo /usr/local/bin/kubectl https://dl.k8s.io/release/v1.31.4/bin/linux/$(dpkg --print-architecture)/kubectl \
+         && chmod +x /usr/local/bin/kubectl && rm -rf /var/lib/apt/lists/*
+        USER jenkins
+    user: root            # needed for /var/run/docker.sock on Docker Desktop; local demo only
+    ports: ["8081:8080", "50000:50000"]
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${KUBECONFIG_FILE:-./kubeconfig-for-jenkins.yaml}:/kubeconfig/config:ro   # NOT in repo; add as 'kubeconfig' file credential
+    extra_hosts: ["host.docker.internal:host-gateway"]
+volumes:
+  jenkins_home:

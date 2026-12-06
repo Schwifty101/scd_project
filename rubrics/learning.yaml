@@ -1,0 +1,20 @@
+dimension: learning
+version: 1
+scale: 0-5
+rule: highest matching anchor wins; n_new_skills = skills the idea needs that the profile lacks, interest_match 0-1 overlap with profile interests
+features: [n_new_skills, interest_match, skills_required, goal]
+output_schema: "score, confidence, evidence_ids, reason"
+anchors:
+  0: "Nothing to learn and no interest: n_new_skills = 0 and interest_match < 0.1."
+  1: "Stale: n_new_skills = 0 and interest_match 0.1-0.29."
+  2: "Marginal: exactly one of (n_new_skills >= 1) or (interest_match >= 0.3)."
+  3: "Useful: n_new_skills >= 1 and interest_match >= 0.3."
+  4: "Valuable: n_new_skills >= 2 and interest_match >= 0.5."
+  5: "Ideal stretch: n_new_skills >= 3 and interest_match >= 0.7."
+examples:
+  - {input: {n_new_skills: 0, interest_match: 0.0}, expected: {score: 0, evidence_ids: []}}
+  - {input: {n_new_skills: 0, interest_match: 0.2}, expected: {score: 1, evidence_ids: []}}
+  - {input: {n_new_skills: 1, interest_match: 0.1}, expected: {score: 2, evidence_ids: ["c1#c0"]}}
+  - {input: {n_new_skills: 1, interest_match: 0.4}, expected: {score: 3, evidence_ids: ["c2#c0"]}}
+  - {input: {n_new_skills: 2, interest_match: 0.6}, expected: {score: 4, evidence_ids: ["c3#c0"]}}
+  - {input: {n_new_skills: 4, interest_match: 0.9}, expected: {score: 5, evidence_ids: ["c4#c0", "c5#c0"]}}

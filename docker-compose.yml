@@ -1,0 +1,115 @@
+# DEV ONLY. `docker compose up --build`  -> UI http://localhost:8080, API http://localhost:8000
+x-svc-env: &svc-env
+  LLM_BACKEND: ${LLM_BACKEND:-stub}
+  LLM_MODEL: ${LLM_MODEL:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+  DATABASE_URL: postgresql://idea:${POSTGRES_PASSWORD:-idea}@postgres:5432/idea
+  REDIS_URL: redis://redis:6379/0
+  GATEWAY_URL: http://gateway:8000
+  ORCHESTRATOR_URL: http://orchestrator:8000
+  SCOUTS_URL: http://scouts:8000
+  TOOLS_URL: http://tools:8000
+  KB_URL: http://kb:8000
+  ANALYST_URL: http://analyst:8000
+  IDEATION_URL: http://ideation:8000
+  VALIDATORS_URL: http://validators:8000
+  SCORER_URL: http://scorer:8000
+  VERDICT_URL: http://verdict:8000
+  CRITIC_URL: http://critic:8000
+  AGENTOPS_URL: http://agentops:8000
+  VERDICT_CONFIG: /app/config/verdict.yaml
+  TRACE_DIR: /data/traces
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+
+x-svc: &svc
+  environment: *svc-env
+  restart: unless-stopped
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: idea
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-idea}
+      POSTGRES_DB: idea
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idea -d idea"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  ui:
+    build: {context: ., dockerfile: services/ui/Dockerfile}
+    image: idea/ui:dev
+    environment: {API_URL: /api, GATEWAY_URL: "http://gateway:8000"}
+    ports: ["8080:8080"]
+    depends_on: [gateway]
+  gateway:
+    <<: *svc
+    build: {context: ., dockerfile: services/gateway/Dockerfile}
+    image: idea/gateway:dev
+    ports: ["8000:8000"]
+  orchestrator:
+    <<: *svc
+    build: {context: ., dockerfile: services/orchestrator/Dockerfile}
+    image: idea/orchestrator:dev
+  scouts:
+    <<: *svc
+    build: {context: ., dockerfile: services/scouts/Dockerfile}
+    image: idea/scouts:dev
+  tools:
+    <<: *svc
+    build: {context: ., dockerfile: services/tools/Dockerfile}
+    image: idea/tools:dev
+  kb:
+    <<: *svc
+    build: {context: ., dockerfile: services/kb/Dockerfile}
+    image: idea/kb:dev
+    volumes: [./data:/app/data:ro]   # cards_snapshot.jsonl for seeding
+  analyst:
+    <<: *svc
+    build: {context: ., dockerfile: services/analyst/Dockerfile}
+    image: idea/analyst:dev
+  ideation:
+    <<: *svc
+    build: {context: ., dockerfile: services/ideation/Dockerfile}
+    image: idea/ideation:dev
+  validators:
+    <<: *svc
+    build: {context: ., dockerfile: services/validators/Dockerfile}
+    image: idea/validators:dev
+  scorer:
+    <<: *svc
+    build: {context: ., dockerfile: services/scorer/Dockerfile}
+    image: idea/scorer:dev
+    volumes: [./models:/models:ro]
+  verdict:
+    <<: *svc
+    build: {context: ., dockerfile: services/verdict/Dockerfile}
+    image: idea/verdict:dev
+  critic:
+    <<: *svc
+    build: {context: ., dockerfile: services/critic/Dockerfile}
+    image: idea/critic:dev
+  agentops:
+    <<: *svc
+    build: {context: ., dockerfile: services/agentops/Dockerfile}
+    image: idea/agentops:dev
+    volumes: [traces:/data/traces]
+    ports: ["8010:8000"]
+
+volumes:
+  pgdata:
+  traces:

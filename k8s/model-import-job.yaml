@@ -1,0 +1,25 @@
+# NOT in kustomization: kubectl apply -f k8s/model-import-job.yaml  (set MODEL_URL first)
+# Downloads the fine-tuned model release asset into model-pvc (read by scorer).
+# Needs internet egress -> labelled app=tools (only label allowed out by NetworkPolicy).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: finetune-model-import
+  namespace: idea-validator
+spec:
+  backoffLimit: 1
+  template:
+    metadata: {labels: {app: tools, component: model-import}}
+    spec:
+      restartPolicy: Never
+      securityContext: {runAsNonRoot: true, runAsUser: 100, fsGroup: 100}
+      containers:
+      - name: fetch
+        image: curlimages/curl:8.11.1
+        env:
+        - {name: MODEL_URL, value: "https://github.com/OWNER/REPO/releases/download/TAG/model.gguf"}  # PLACEHOLDER
+        command: [sh, -c, 'curl -fL "$MODEL_URL" -o /models/model.gguf && ls -l /models']
+        volumeMounts: [{name: model, mountPath: /models}]
+        resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 500m, memory: 256Mi}}
+      volumes:
+      - {name: model, persistentVolumeClaim: {claimName: model-pvc}}

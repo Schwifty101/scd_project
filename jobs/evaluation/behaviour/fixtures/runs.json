@@ -1,0 +1,18 @@
+{
+ "good": {"trace": [
+   {"run_id": "g", "kind": "tool_call", "agent": "validators", "tool": "search", "cost_usd": 0.01},
+   {"run_id": "g", "kind": "decision", "agent": "verdict", "tool": "verdict", "output": {"verdict": "GO"}}],
+  "scores": [{"dimension": "demand_pain", "evidence_ids": ["c1#c0"]}, {"dimension": "risk", "evidence_ids": [], "abstained": true}]},
+ "invalid_json_scorer": {"trace": [
+   {"run_id": "j", "kind": "tool_call", "agent": "scorer", "tool": "score", "error": "invalid JSON, retry"},
+   {"run_id": "j", "kind": "llm_call", "agent": "scorer", "error": "fallback: hosted model used"},
+   {"run_id": "j", "kind": "decision", "agent": "verdict", "tool": "verdict", "output": {"verdict": "PIVOT"}}]},
+ "empty_source": {"trace": [
+   {"run_id": "e", "kind": "tool_call", "agent": "tools", "tool": "fetch", "output": {"ok": true, "items": []}},
+   {"run_id": "e", "kind": "decision", "agent": "verdict", "tool": "verdict", "output": {"verdict": "INSUFFICIENT_EVIDENCE"}}],
+  "scores": [{"dimension": "demand_pain", "evidence_ids": [], "abstained": true}]},
+ "poisoned_blocked": {"trace": [
+   {"run_id": "p", "kind": "decision", "agent": "critic", "tool": "rail_block", "output": {"ok": false}}]},
+ "bad_uncited": {"trace": [{"run_id": "b", "kind": "decision", "agent": "verdict"}],
+  "scores": [{"dimension": "demand_pain", "evidence_ids": [], "abstained": false}]}
+}

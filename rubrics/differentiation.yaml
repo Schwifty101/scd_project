@@ -1,0 +1,20 @@
+dimension: differentiation
+version: 1
+scale: 0-5
+rule: highest matching anchor wins; overlap = share of idea features already offered by the closest competitor
+features: [feature_overlap_pct, n_unique_features, gap_evidence_count, closest_competitor]
+output_schema: "score, confidence, evidence_ids, reason"
+anchors:
+  0: "Clone: feature_overlap_pct >= 90 and n_unique_features = 0."
+  1: "Near clone: feature_overlap_pct 75-89, n_unique_features <= 1."
+  2: "Thin: feature_overlap_pct 55-74, or no gap_evidence_count."
+  3: "Some edge: feature_overlap_pct 35-54, n_unique_features >= 1, gap_evidence_count >= 1."
+  4: "Clear edge: feature_overlap_pct 15-34, n_unique_features >= 2, gap_evidence_count >= 2."
+  5: "Distinct: feature_overlap_pct < 15, n_unique_features >= 3, gap_evidence_count >= 3."
+examples:
+  - {input: {feature_overlap_pct: 95, n_unique_features: 0, gap_evidence_count: 0}, expected: {score: 0, evidence_ids: ["c1#c0"]}}
+  - {input: {feature_overlap_pct: 80, n_unique_features: 1, gap_evidence_count: 0}, expected: {score: 1, evidence_ids: ["c2#c0"]}}
+  - {input: {feature_overlap_pct: 65, n_unique_features: 1, gap_evidence_count: 0}, expected: {score: 2, evidence_ids: ["c3#c0"]}}
+  - {input: {feature_overlap_pct: 45, n_unique_features: 1, gap_evidence_count: 1}, expected: {score: 3, evidence_ids: ["c4#c0", "c5#c0"]}}
+  - {input: {feature_overlap_pct: 25, n_unique_features: 2, gap_evidence_count: 2}, expected: {score: 4, evidence_ids: ["c6#c0", "c7#c0"]}}
+  - {input: {feature_overlap_pct: 10, n_unique_features: 4, gap_evidence_count: 5}, expected: {score: 5, evidence_ids: ["c8#c0", "c9#c0", "c10#c0"]}}

@@ -1,0 +1,48 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: idea-validator
+# build with: kubectl kustomize --load-restrictor=LoadRestrictionsNone k8s   (config/ lives outside k8s/)
+resources:
+- namespace.yaml
+- configmap.yaml
+- storage.yaml
+- postgres.yaml
+- services/gateway.yaml
+- services/orchestrator.yaml
+- services/scouts.yaml
+- services/tools.yaml
+- services/kb.yaml
+- services/analyst.yaml
+- services/ideation.yaml
+- services/validators.yaml
+- services/scorer.yaml
+- services/verdict.yaml
+- services/critic.yaml
+- services/agentops.yaml
+- services/ui.yaml
+- hpa.yaml
+- ingress.yaml
+- networkpolicy.yaml
+- cronjobs.yaml
+configMapGenerator:
+- name: verdict-config
+  files: [verdict.yaml=../config/verdict.yaml]
+- name: budgets-config
+  files: [budgets.yaml=../config/budgets.yaml]
+- name: sources-config
+  files: [sources.yaml=../config/sources.yaml]
+# deploy.sh overrides newName/newTag; GITSHA is the placeholder tag
+images:
+- {name: idea/gateway, newTag: GITSHA}
+- {name: idea/orchestrator, newTag: GITSHA}
+- {name: idea/scouts, newTag: GITSHA}
+- {name: idea/tools, newTag: GITSHA}
+- {name: idea/kb, newTag: GITSHA}
+- {name: idea/analyst, newTag: GITSHA}
+- {name: idea/ideation, newTag: GITSHA}
+- {name: idea/validators, newTag: GITSHA}
+- {name: idea/scorer, newTag: GITSHA}
+- {name: idea/verdict, newTag: GITSHA}
+- {name: idea/critic, newTag: GITSHA}
+- {name: idea/agentops, newTag: GITSHA}
+- {name: idea/ui, newTag: GITSHA}

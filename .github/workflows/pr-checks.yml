@@ -1,0 +1,74 @@
+name: pr-checks
+on:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  SERVICES: gateway orchestrator scouts tools kb analyst ideation validators scorer verdict critic agentops
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - name: Install
+        run: |
+          pip install -r requirements-dev.txt ./common
+          for s in $SERVICES; do [ -f services/$s/requirements.txt ] && pip install -r services/$s/requirements.txt; done; true
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Types (mypy, one run per service)
+        run: |
+          for s in $SERVICES; do
+            [ -d services/$s/src ] || continue
+            (cd services/$s && mypy --config-file ../../mypy.ini src) || exit 1
+          done
+      - name: Unit tests (pytest, one session per service)
+        run: |
+          for s in $SERVICES; do
+            [ -d services/$s/tests ] || continue
+            echo "=== $s"
+            (cd services/$s && PYTHONPATH=. python -m pytest -q) || exit 1
+          done
+      - name: Retrieval quality gate
+        run: pytest eval/retrieval -q
+      - name: UI tests
+        run: node --test services/ui/tests/
+
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [gateway, ui, orchestrator, scouts, tools, kb, analyst, ideation, validators, scorer, verdict, critic, agentops]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (context = repo root)
+        run: docker build -f services/${{ matrix.service }}/Dockerfile -t idea/${{ matrix.service }}:${{ github.sha }} .
+      - name: Trivy scan (fail on CRITICAL)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: idea/${{ matrix.service }}:${{ github.sha }}
+          severity: CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          sudo mv kubeconform /usr/local/bin/
+      - name: kustomize build | kubeconform
+        run: |
+          kubectl kustomize --load-restrictor=LoadRestrictionsNone k8s | kubeconform -strict -summary -ignore-missing-schemas
+          kubeconform -strict -ignore-missing-schemas k8s/eval-job.yaml k8s/model-import-job.yaml
+
+# Screenshot of a FAILING run: put `assert False` in any test (or add an unused import for ruff)
+# on a throwaway branch and open a PR; revert for the green run. See docs/GIT_WORKFLOW.md.

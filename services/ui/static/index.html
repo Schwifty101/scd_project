@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea Validator</title><link rel="stylesheet" href="style.css"><script src="/config.js"></script></head>
+<body>
+<header><h1>Idea Validator</h1>
+  <nav id="nav" hidden>
+    <button data-go="discover">Discover</button><button data-go="validate">Validate</button>
+    <button data-go="history">History</button><button data-go="profile">Profile</button><button id="logout">Log out</button>
+  </nav></header>
+<div id="msg" role="status"></div>
+<main>
+<section class="screen" id="auth"><h2>Sign in</h2>
+  <label>Email <input id="email" type="email" autocomplete="username"></label>
+  <label>Password <input id="password" type="password" minlength="8" autocomplete="current-password"></label>
+  <button id="login">Log in</button> <button id="register">Register</button></section>
+
+<section class="screen" id="profile" hidden><h2>Your profile</h2>
+  <label>Skills (comma separated) <input id="p_skills"></label>
+  <label>Interests <input id="p_interests"></label>
+  <label>Hours per week <input id="p_hours_per_week" type="number" min="1" max="168"></label>
+  <label>Weeks available <input id="p_weeks_available" type="number" min="1" max="104"></label>
+  <label>Team size <input id="p_team_size" type="number" min="1" max="50"></label>
+  <label>Compute <select id="p_compute"><option>laptop</option><option>free_gpu</option><option>paid</option></select></label>
+  <label>Goal <select id="p_goal"><option>startup</option><option>portfolio</option><option>course_project</option></select></label>
+  <button id="saveProfile">Save</button></section>
+
+<section class="screen" id="discover" hidden><h2>Discover ideas</h2>
+  <label>Niche <input id="niche" maxlength="300" placeholder="e.g. language learning for kids"></label>
+  <button id="goDiscover">Find ideas</button></section>
+
+<section class="screen" id="validate" hidden><h2>Validate an idea</h2>
+  <textarea id="idea" rows="6" maxlength="4000" placeholder="Describe your idea"></textarea>
+  <button id="goValidate">Validate</button></section>
+
+<section class="screen" id="run" hidden><h2>Run</h2>
+  <p>Agent: <b id="agent">starting</b> &middot; Spend: <b id="spend">$0.000</b></p>
+  <div id="prompts"></div><ul id="events" class="events"></ul><div id="result"></div></section>
+
+<section class="screen" id="history" hidden><h2>History</h2>
+  <div id="ideas"></div><button id="compare">Compare selected</button><div id="cmp"></div><div id="versions"></div></section>
+</main>
+<script type="module" src="js/app.js"></script>
+</body></html>

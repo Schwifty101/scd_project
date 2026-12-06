@@ -1,0 +1,20 @@
+dimension: risk
+version: 1
+scale: 0-5   # 5 = low risk
+rule: highest matching anchor wins; flags = legal, privacy, safety, platform-ToS, regulatory concerns found in evidence
+features: [n_risk_flags, high_severity_flags, risk_blocker, risk_flags]
+output_schema: "score, confidence, evidence_ids, reason"
+anchors:
+  0: "Blocked: risk_blocker is set (named legal or safety blocker)."
+  1: "Severe: high_severity_flags >= 1 but no blocker."
+  2: "High: n_risk_flags >= 3, none high severity."
+  3: "Medium: n_risk_flags = 2."
+  4: "Low: n_risk_flags = 1, low severity."
+  5: "Minimal: n_risk_flags = 0."
+examples:
+  - {input: {n_risk_flags: 2, high_severity_flags: 1, risk_blocker: "medical device regulation"}, expected: {score: 0, evidence_ids: ["c1#c0"]}}
+  - {input: {n_risk_flags: 1, high_severity_flags: 1, risk_blocker: null}, expected: {score: 1, evidence_ids: ["c2#c0"]}}
+  - {input: {n_risk_flags: 3, high_severity_flags: 0, risk_blocker: null}, expected: {score: 2, evidence_ids: ["c3#c0", "c4#c0"]}}
+  - {input: {n_risk_flags: 2, high_severity_flags: 0, risk_blocker: null}, expected: {score: 3, evidence_ids: ["c5#c0"]}}
+  - {input: {n_risk_flags: 1, high_severity_flags: 0, risk_blocker: null}, expected: {score: 4, evidence_ids: ["c6#c0"]}}
+  - {input: {n_risk_flags: 0, high_severity_flags: 0, risk_blocker: null}, expected: {score: 5, evidence_ids: ["c7#c0"]}}

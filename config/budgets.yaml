@@ -1,0 +1,31 @@
+# Orchestrator budgets. Request budget_usd can only LOWER the cap (never above max_usd).
+max_usd: 2.0          # hard ceiling for any run
+default_usd: 0.5      # per-run default cap
+max_tokens: 400000
+max_steps: 60         # hard stop, no approval possible
+max_pages: 100
+approval_timeout_s: 120   # waiting for /approve; timeout == decline
+answer_timeout_s: 120     # waiting for /answer; timeout == continue without answer
+call_timeout_s: 60
+retries: 2
+backoff_s: 0.5
+backoff_factor: 2.0
+concurrency: 3        # parallel idea validations in discover
+max_ideas: 5
+max_objections: 3
+min_evidence: 3       # fewer evidence items than this => offer deep search
+deep_k: 24
+rubric_version: r1
+# estimated usd per step, used for projection when the service reports no cost_usd
+costs:
+  rail: 0.0
+  validate: 0.05
+  deep_evidence_search: 0.20
+  skeptic: 0.02
+  check: 0.0
+  verdict: 0.0
+  whatif: 0.0
+  ideas: 0.05
+  niches: 0.0
+  challenge: 0.0
+expensive: [deep_evidence_search]

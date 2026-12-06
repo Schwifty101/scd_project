@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ui
+  labels: {app: ui}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: ui}
+  template:
+    metadata:
+      labels: {app: ui}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 101}
+      containers:
+      - name: ui
+        image: idea/ui:GITSHA
+        ports: [{containerPort: 8080}]
+        env:
+        - {name: API_URL, value: /api}
+        - {name: GATEWAY_URL, value: "http://gateway:8000"}
+        livenessProbe:
+          httpGet: {path: /, port: 8080}
+          periodSeconds: 15
+        readinessProbe:
+          httpGet: {path: /, port: 8080}
+          periodSeconds: 5
+        resources:
+          requests: {cpu: 20m, memory: 32Mi}
+          limits: {cpu: 200m, memory: 128Mi}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ui, labels: {app: ui}}
+spec:
+  selector: {app: ui}
+  ports: [{port: 80, targetPort: 8080}]

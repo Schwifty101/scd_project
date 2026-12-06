@@ -1,0 +1,8 @@
+rubrics_version: r1
+dimensions:
+  demand_pain: 1
+  competition: 1
+  differentiation: 1
+  feasibility: 1
+  risk: 1
+  learning: 1

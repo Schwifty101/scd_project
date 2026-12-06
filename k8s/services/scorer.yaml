@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+  labels: {app: scorer}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: scorer}
+  template:
+    metadata:
+      labels: {app: scorer}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001}
+      containers:
+      - name: scorer
+        image: idea/scorer:GITSHA
+        ports: [{containerPort: 8000}]
+        envFrom:
+        - configMapRef: {name: app-env}
+        - secretRef: {name: app-secrets}
+        env:
+        - {name: MODEL_DIR, value: /models}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet: {path: /ready, port: 8000}
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests: {cpu: 250m, memory: 512Mi}
+          limits: {cpu: "2", memory: 2Gi}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+        volumeMounts:
+        - {name: model, mountPath: /models, readOnly: true}
+      volumes:
+      - name: model
+        persistentVolumeClaim: {claimName: model-pvc, readOnly: true}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scorer
+  labels: {app: scorer}
+spec:
+  selector: {app: scorer}
+  ports: [{port: 8000, targetPort: 8000}]

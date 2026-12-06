@@ -1,0 +1,20 @@
+dimension: competition
+version: 1
+scale: 0-5   # 5 = open field, 0 = saturated
+rule: highest matching anchor wins; funded = raised >= 1M USD
+features: [competitor_count, funded_competitor_count, niche_label, n_sources]
+output_schema: "score, confidence, evidence_ids, reason"
+anchors:
+  0: "Saturated: competitor_count >= 15 and funded_competitor_count >= 3."
+  1: "Crowded: competitor_count 10-14, or niche_label = saturated."
+  2: "Busy: competitor_count 6-9."
+  3: "Moderate: competitor_count 3-5."
+  4: "Sparse: competitor_count 1-2 and funded_competitor_count = 0."
+  5: "Open: competitor_count = 0 direct competitors (only adjacent products found), n_sources >= 3."
+examples:
+  - {input: {competitor_count: 18, funded_competitor_count: 5, niche_label: saturated}, expected: {score: 0, evidence_ids: ["c1#c0", "c2#c0"]}}
+  - {input: {competitor_count: 11, funded_competitor_count: 1, niche_label: saturated}, expected: {score: 1, evidence_ids: ["c3#c0"]}}
+  - {input: {competitor_count: 7, funded_competitor_count: 1, niche_label: flat}, expected: {score: 2, evidence_ids: ["c4#c0"]}}
+  - {input: {competitor_count: 4, funded_competitor_count: 0, niche_label: flat}, expected: {score: 3, evidence_ids: ["c5#c0"]}}
+  - {input: {competitor_count: 2, funded_competitor_count: 0, niche_label: rising}, expected: {score: 4, evidence_ids: ["c6#c0"]}}
+  - {input: {competitor_count: 0, funded_competitor_count: 0, niche_label: rising, n_sources: 5}, expected: {score: 5, evidence_ids: ["c7#c0", "c8#c0"]}}

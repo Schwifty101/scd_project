@@ -1,0 +1,1 @@
+window.APP_CONFIG={apiBase:"${API_URL_PUBLIC}"};
