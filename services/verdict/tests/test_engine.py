@@ -289,3 +289,37 @@ def test_api(client):
     body["profile"]["goal"] = "startup"
     body["config"] = {"weights": {"startup": None}}
     assert client.post("/verdict", json=body).status_code in (422, 500)
+
+
+def _abstain(req, *dims):
+    req.scores = [s.model_copy(update={"abstained": True, "score": 0.0, "confidence": 0.0}) if s.dimension in dims else s
+                  for s in req.scores]
+    return req
+
+
+def test_abstained_dimensions_are_excluded_not_scored_zero():
+    """Worked-example scores with risk+learning abstained: weights renormalise over the 4 scored dims.
+    sum(w*s) = 52.5+30+45+100 = 227.5 over weight 70 -> 227.5*100/70/5 = 65.0 (zeros would give 45.5)."""
+    v = run(_abstain(mk(), "risk", "learning"))
+    assert v.score == 65.0 and v.verdict == "PIVOT"
+    assert round(sum(v.weights.values()), 6) == 100 and v.weights["risk"] == 0 and v.weights["learning"] == 0
+    assert "risk" in v.gate_reasons["abstained"] and "learning" in v.gate_reasons["abstained"]
+    assert [s.abstained for s in v.scores] == [False, False, False, False, True, True]  # reported as abstained, not as 0 scores
+
+
+def test_abstained_dimension_never_breaches_floor_or_is_weakest():
+    v = run(_abstain(mk(vals=(4.0, 4.0, 4.0, 4.5, 4.0, 4.0), conf=0.9), "differentiation"))
+    assert v.verdict in ("GO", "PIVOT") and v.weakest_dimension != "differentiation"
+    assert all(not (s.abstained and s.dimension == v.weakest_dimension) for s in v.scores)
+
+
+def test_too_few_scored_dimensions_is_insufficient_evidence():
+    v = run(_abstain(mk(), "risk", "learning", "demand_pain"))  # only 3 of 6 scored (< min_scored_dims 4)
+    assert v.verdict == "INSUFFICIENT_EVIDENCE" and "3 of 6" in v.missing[0] and v.score in (0, v.score)
+    assert v.gate_reasons["scored_dimensions"]
+
+
+def test_duplicate_gate_ignores_abstention_benefit():
+    r = _abstain(mk(gates=Gates(n_sources=4, n_platforms=3, effort_hours=50, duplicate_product="Acme")), "differentiation")
+    v = run(r)
+    assert v.verdict == "NO-GO" and v.gates["duplicate"] == "fail"  # no differentiation evidence => not treated as >= 3

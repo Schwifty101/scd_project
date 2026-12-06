@@ -66,7 +66,7 @@ function whatIf(v) {
 export function verdictCard(result, meta = {}) {
   const v = normalize(result);
   const head = `<div class="vhead">${badge(v.verdict)}
-    ${v.stability ? `<span class="stab ${v.stability === "STABLE" ? "ok" : "warn"}">${esc(v.stability)}</span>` : ""}
+    ${v.stability && v.verdict !== "INSUFFICIENT_EVIDENCE" ? `<span class="stab ${v.stability === "STABLE" ? "ok" : "warn"}">${esc(v.stability)}</span>` : ""}
     ${meta.version ? `<span class="ver">v${esc(meta.version)}</span>` : ""}</div>`;
   const attrs = `data-idea="${esc(meta.idea_id || "")}" data-version="${esc(meta.version || "")}"`;
   if (v.verdict === "INSUFFICIENT_EVIDENCE") {
@@ -88,13 +88,19 @@ export function challengeResult(res) {
 }
 
 export function approvalPrompt(ev) {
-  const cost = typeof ev.cost_usd === "number" ? ev.cost_usd : ev.spend_usd;
-  return `<div class="prompt approval" data-action="${esc(ev.action || "")}"><p>Approval needed: <b>${esc(ev.action || ev.detail || "next step")}</b>
-    will cost about <b>$${num(cost, 2)}</b>.</p><button class="approve">Approve</button> <button class="decline">Decline</button></div>`;
+  // the orchestrator nests the fields under `detail`; accept a flat event too
+  const d = ev.detail && typeof ev.detail === "object" ? ev.detail : {};
+  const action = ev.action ?? d.action ?? (typeof ev.detail === "string" ? ev.detail : "next step");
+  const cost = [d.cost_usd, ev.cost_usd, ev.spend_usd].find((x) => typeof x === "number");
+  const cap = typeof d.cap_usd === "number" ? ` Spent so far $${num(d.spent_usd ?? 0, 3)} of a $${num(d.cap_usd, 2)} cap.` : "";
+  return `<div class="prompt approval" data-action="${esc(action)}"><p>Approval needed: <b>${esc(String(action).split("_").join(" "))}</b>
+    will cost about <b>$${num(cost, 2)}</b>.${cap}</p><button class="approve">Approve</button> <button class="decline">Decline</button></div>`;
 }
 
 export function questionPrompt(ev) {
-  return `<div class="prompt question"><p>${esc(ev.question || ev.detail || "A clarifying question")}</p>
+  const d = ev.detail && typeof ev.detail === "object" ? ev.detail : {};
+  const q = ev.question ?? d.question ?? d.message ?? (typeof ev.detail === "string" ? ev.detail : "A clarifying question");
+  return `<div class="prompt question"><p>${esc(q)}</p>
     <input class="answer" maxlength="2000" placeholder="Your answer"> <button class="send-answer">Send</button></div>`;
 }
 

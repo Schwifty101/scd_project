@@ -5,6 +5,7 @@ h1{font-size:1.1rem;margin:0}main{max-width:960px;margin:1rem auto;padding:0 1re
 label{display:block;margin:.6rem 0}input,select,textarea{display:block;width:100%;padding:.45rem;border:1px solid var(--line);border-radius:6px;font:inherit}
 button{padding:.4rem .8rem;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font:inherit}button:hover{background:#eef1f4}
 #msg{color:#b00020;padding:.3rem 1.2rem;min-height:1.5rem}
+#msg.ok{color:#1b7f3b}
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem;margin:1rem 0}
 .badge{display:inline-block;padding:.15rem .7rem;border-radius:999px;color:#fff;font-weight:700}
 .badge.go{background:var(--go)}.badge.pivot{background:var(--pivot)}.badge.nogo{background:var(--nogo)}.badge.insuf{background:var(--insuf)}

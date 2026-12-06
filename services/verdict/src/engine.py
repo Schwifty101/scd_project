@@ -113,6 +113,14 @@ def evaluate(req: VerdictRequest, cfg: dict) -> Verdict:
     adj = _adjust(req, t)
     S = {d: adj[d].score for d in DIMENSIONS}
     conf = {d: adj[d].confidence for d in DIMENSIONS}
+    # Abstained dimensions (no evidence ids) are unknown, not zero: drop them from the weighted sum (weights renormalised
+    # to 100), from the floor and from "weakest". Their confidence of 0 still lowers overall confidence.
+    S_raw = dict(S)
+    absent = [d for d in DIMENSIONS if adj[d].abstained]
+    if absent and len(absent) < len(DIMENSIONS):
+        tot = sum(W[d] for d in DIMENSIONS if d not in absent)
+        W = {d: 0.0 if d in absent else W[d] * 100.0 / tot for d in DIMENSIONS}
+        S = {d: 5.0 if d in absent else S[d] for d in DIMENSIONS}  # weight 0 => no effect; 5 never breaches the floor
     g = req.gates
     hours = req.profile.total_hours
     gates, reasons, missing = {}, {}, []
@@ -131,10 +139,10 @@ def evaluate(req: VerdictRequest, cfg: dict) -> Verdict:
     gates["risk"] = "fail" if g.risk_blocker else "pass"
     if g.risk_blocker:
         reasons["risk"] = f"risk blocker: {g.risk_blocker}"
-    dup = bool(g.duplicate_product) and S["differentiation"] < 3
+    dup = bool(g.duplicate_product) and S_raw["differentiation"] < 3
     gates["duplicate"] = "fail" if dup else "pass"
     if dup:
-        reasons["duplicate"] = f"duplicate of {g.duplicate_product} (differentiation {S['differentiation']:g} < 3)"
+        reasons["duplicate"] = f"duplicate of {g.duplicate_product} (differentiation {S_raw['differentiation']:g} < 3)"
 
     confidence = round(0.7 * sum(conf.values()) / len(conf) + 0.3 * min(1, g.n_sources / 5), 4)
     weakest = min(CORE, key=lambda d: S[d])
@@ -158,6 +166,15 @@ def evaluate(req: VerdictRequest, cfg: dict) -> Verdict:
                                      "from": g.effort_hours, "to": hours, "new_score": None,
                                      "new_verdict": "unknown", "stable": False}]
         return v
+    n_scored = len(DIMENSIONS) - len(absent)
+    min_dims = int(t.get("min_scored_dims", 4))
+    if n_scored < min_dims:
+        v.verdict, v.weakest_dimension = "INSUFFICIENT_EVIDENCE", None
+        v.gate_reasons["scored_dimensions"] = f"only {n_scored} of {len(DIMENSIONS)} dimensions could be scored"
+        v.missing = [f"only {n_scored} of {len(DIMENSIONS)} dimensions had evidence (need {min_dims}); abstained: {', '.join(absent)}"]
+        return v
+    if absent:
+        v.gate_reasons["abstained"] = f"{', '.join(absent)} had no evidence and are excluded from the score (weights renormalised)"
     if confidence < t["min_confidence"]:
         v.verdict = "INSUFFICIENT_EVIDENCE"
         v.weakest_dimension = None

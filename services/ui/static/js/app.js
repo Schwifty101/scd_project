@@ -3,7 +3,8 @@ import { approvalPrompt, challengeResult, compareTable, eventLine, historyList, 
 
 const $ = (s) => document.querySelector(s);
 const show = (id) => document.querySelectorAll("main > section.screen").forEach((s) => (s.hidden = s.id !== id));
-const err = (e) => { $("#msg").textContent = e.message || String(e); setTimeout(() => ($("#msg").textContent = ""), 6000); };
+const ok = (t) => { $("#msg").className = "ok"; $("#msg").textContent = t; };
+const err = (e) => { $("#msg").className = ""; $("#msg").textContent = e.message || String(e); setTimeout(() => ($("#msg").textContent = ""), 6000); };
 const guard = (fn) => (...a) => Promise.resolve(fn(...a)).catch(err);
 
 function nav() {
@@ -42,7 +43,7 @@ $("#saveProfile").onclick = guard(async () => {
     hours_per_week: +$("#p_hours_per_week").value, weeks_available: +$("#p_weeks_available").value,
     team_size: +$("#p_team_size").value, compute: $("#p_compute").value, goal: $("#p_goal").value,
   });
-  $("#msg").textContent = "Profile saved";
+  ok("Profile saved");
 });
 
 // ---- runs
@@ -103,7 +104,7 @@ async function cardClick(e) {
   } else if (e.target.matches(".apply")) {
     const res = await api("POST", `/ideas/${idea}/whatif`, { change: JSON.parse(e.target.closest("li").dataset.change) });
     await openIdea(idea);
-    $("#msg").textContent = `Applied: now version ${res.version}`;
+    ok(`Applied: now version ${res.version}`);
   }
 }
 $("#result").onclick = guard(cardClick);

@@ -71,3 +71,20 @@ test("SSE parser handles split chunks", () => {
   p = parseSSE(p.rest + 'pe":"tool"}\n\n');
   assert.equal(p.events[0].type, "tool");
 });
+
+test("approval prompt reads nested detail: names the action and states cost and cap (U4)", () => {
+  const html = approvalPrompt({ type: "approval_required", detail: { action: "deep_evidence_search", cost_usd: 0.2, spent_usd: 0.012, cap_usd: 0.5 } });
+  assert.match(html, /deep evidence search/);
+  assert.match(html, /\$0\.20/);
+  assert.match(html, /\$0\.50 cap/);
+  assert.doesNotMatch(html, /object Object/);
+  assert.match(html, /class="approve"/);
+  assert.match(html, /class="decline"/);
+});
+
+test("INSUFFICIENT_EVIDENCE card shows no stability badge and no score", () => {
+  const html = verdictCard({ verdict: "INSUFFICIENT_EVIDENCE", stability: "STABLE", missing: ["need >=3 sources, have 0"] }, { version: 1 });
+  assert.doesNotMatch(html, /STABLE/);
+  assert.match(html, /What was missing/);
+  assert.doesNotMatch(html, /Overall/);
+});
