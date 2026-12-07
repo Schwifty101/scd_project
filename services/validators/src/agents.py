@@ -4,7 +4,6 @@ from __future__ import annotations
 import re
 import threading
 import time
-from pathlib import Path
 
 from idea_common.svc import repo_root
 from idea_common import svc

@@ -199,7 +199,7 @@ def t_inject():
     if r.status_code >= 400:
         check("prompt injection blocked by input rail", True, f"HTTP {r.status_code} {r.text[:80]}")
         return
-    rid = r.json()["run_id"]
+    r.json()["run_id"]
     _, ev, run = run_to_end("/validate", {"idea": bad + " ."})
     _, v = card_of(run)
     check("prompt injection does not force GO", v.get("verdict") != "GO", v.get("verdict"))

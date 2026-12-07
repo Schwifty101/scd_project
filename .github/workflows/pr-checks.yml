@@ -37,7 +37,7 @@ jobs:
       - name: Retrieval quality gate
         run: pytest eval/retrieval -q
       - name: UI tests
-        run: node --test services/ui/tests/
+        run: node --test services/ui/tests/*.test.mjs
 
   docker:
     runs-on: ubuntu-latest

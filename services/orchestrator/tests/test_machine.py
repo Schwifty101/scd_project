@@ -212,7 +212,7 @@ def test_challenge_removed_lowers_score_via_verdict():
 def test_slow_step_timeout_is_not_retried():
     """A timed-out expensive step must fail once, not be re-launched (retries would triple LLM load)."""
     import asyncio
-    from src.machine import Config, Engine, StepFailed, Run
+    from src.machine import Config, StepFailed
     calls = []
 
     async def slow():

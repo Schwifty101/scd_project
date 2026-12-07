@@ -83,7 +83,7 @@ def whatif_options(S: dict, W: dict, conf: dict, t: dict) -> list[dict]:
             x += 0.5
         if pick or first_go:
             out.append(pick or first_go)
-    return sorted(out, key=lambda o: (o["to"] - o["from"], DIMENSIONS.index(o["dimension"])))
+    return sorted((o for o in out if o), key=lambda o: (o["to"] - o["from"], DIMENSIONS.index(o["dimension"])))
 
 
 def _adjust(req: VerdictRequest, t: dict) -> dict[str, DimensionScore]:

@@ -1,7 +1,6 @@
 """M9 validators: evidence -> features (code) -> 4 parallel scorer agents -> 6 DimensionScores + gates."""
 from __future__ import annotations
 
-import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
