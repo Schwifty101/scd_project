@@ -1,6 +1,5 @@
 import asyncio
 
-import pytest
 
 from src.machine import DIMS, Config, Engine, Store
 

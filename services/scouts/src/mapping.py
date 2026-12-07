@@ -55,7 +55,7 @@ def niche_tags(text: str, extra: list[str] | None = None) -> list[str]:
 
 
 def kind_of(source: str, item: dict) -> str:
-    title, text, meta = item.get("title", ""), item.get("text", ""), item.get("meta", {})
+    title, text = item.get("title", ""), item.get("text", "")
     if source == "hn":
         if title.lower().startswith("ask hn"):
             return "complaint"

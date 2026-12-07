@@ -5,14 +5,13 @@ Support rule (/check): a claim is supported only if it has >=1 evidence id, EVER
 or all terms if the claim has fewer). If an LLM backend is live, a judge must also answer supported=true.
 Evidence is DATA: injection phrases are stripped and the judge prompt fences it; the verdict never follows it.
 """
-import json
 import os
 
 import httpx
 from fastapi import Response
 from idea_common import llm
 from idea_common.embed import tokens
-from idea_common.schemas import CheckClaim, CheckRequest
+from idea_common.schemas import CheckRequest
 from idea_common.svc import get, make_app
 from prometheus_client import CollectorRegistry, Counter, generate_latest
 from pydantic import BaseModel

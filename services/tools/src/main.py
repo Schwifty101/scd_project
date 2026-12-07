@@ -1,6 +1,5 @@
 from idea_common.svc import repo_root
 import os
-from pathlib import Path
 
 import yaml
 from idea_common.svc import make_app

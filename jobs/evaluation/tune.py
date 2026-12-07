@@ -8,7 +8,6 @@ import argparse
 import difflib
 import hashlib
 import itertools
-import json
 import sys
 from pathlib import Path
 
