@@ -8,6 +8,8 @@ RUN pip install --no-cache-dir --prefix=/install /build/common
 
 FROM python:3.12.8-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# patch OS packages (Trivy CRITICAL gate)
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 COPY --from=build /install /usr/local
 WORKDIR /app

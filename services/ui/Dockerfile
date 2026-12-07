@@ -1,6 +1,7 @@
 # build: docker build -f services/ui/Dockerfile -t idea/ui:dev .   (context = repo root)
 FROM nginxinc/nginx-unprivileged:1.27.3-alpine
 USER root
+RUN apk upgrade --no-cache
 COPY services/ui/static /usr/share/nginx/html
 COPY services/ui/nginx.conf.template /etc/nginx/templates/nginx.conf.template
 COPY services/ui/config.js.template /etc/nginx/templates/config.js.template
