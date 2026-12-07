@@ -23,3 +23,8 @@
 - `trace.png` | Trace of one run: every agent step, tool call and model call under one run id, with latency and cost (M13)
 - `dashboard.png` | AgentOps dashboard: cost per verdict, latency per agent, cache hit rate, fallbacks, approvals, blocked injections (M13)
 - `drift_report.png` | Drift report after ingestion: data freshness, niche coverage and verdict-distribution shift between two snapshots (M13)
+- `gh_protected_main` | Branch protection rule on `main` (PR required, status checks required, no force push or deletion)
+- `gh_pr_required_checks_green` | PR #7 with all 16 required checks passed
+- `gh_merge_conflict_pr` | PR #6 blocked, "This branch has conflicts that must be resolved" (docs/CONFLICT_DEMO.md); PR #3 was resolved the same way
+- `gh_actions_failing_pr` | PR #4 with required check `test` failing (intentional failing test), merge blocked
+- `gh_actions_runs` | Actions run list for pr-checks: green runs and the red run from ci/fail-demo
