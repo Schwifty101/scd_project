@@ -50,7 +50,7 @@ jobs:
       - name: Build (context = repo root)
         run: docker build -f services/${{ matrix.service }}/Dockerfile -t idea/${{ matrix.service }}:${{ github.sha }} .
       - name: Trivy scan (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           image-ref: idea/${{ matrix.service }}:${{ github.sha }}
           severity: CRITICAL
